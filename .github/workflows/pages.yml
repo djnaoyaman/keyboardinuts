@@ -25,7 +25,12 @@ jobs:
           unzip -q keyboardinuts-static.zip -d _site
           test -s _site/index.html
           test -s _site/assets/audio/manifest.json
-          printf '%s\n' '9a74017bf9c6729927497c2656807904defafd7b' > _site/revision.txt
+          patch_dir=patches/ticket-1.0.1
+          (cd "$patch_dir" && sha256sum -c SHA256SUMS && node test.mjs)
+          for file in index.html src/core/model.mjs src/storage/store.mjs src/ui/game.mjs; do
+            install -m 644 "$patch_dir/$file" "_site/$file"
+          done
+          printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
