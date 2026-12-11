@@ -21,11 +21,11 @@ jobs:
       - uses: actions/checkout@v6
       - name: Verify and extract the reviewed static build
         run: |
-          echo 'ecfcdcfdac7c9f3cf0378f94bcd47baf4c04bc75da27be3ffecafd8526ab0edb  keyboardinuts-static.zip' | sha256sum -c -
+          echo '0d14ee3630eaeba663bf198d17e051f52ba08bae96d1cc4f7cd6681f20e8aa1b  keyboardinuts-static.zip' | sha256sum -c -
           unzip -q keyboardinuts-static.zip -d _site
           test -s _site/index.html
           test -s _site/assets/audio/manifest.json
-          printf '%s\n' 'd19860d163a8606b380b9ccce01428e786adbb80' > _site/revision.txt
+          printf '%s\n' '9a74017bf9c6729927497c2656807904defafd7b' > _site/revision.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
