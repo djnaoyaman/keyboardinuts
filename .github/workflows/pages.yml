@@ -1,0 +1,35 @@
+name: Publish Keyboardinuts
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: keyboardinuts-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify and extract the reviewed static build
+        run: |
+          echo 'ecfcdcfdac7c9f3cf0378f94bcd47baf4c04bc75da27be3ffecafd8526ab0edb  keyboardinuts-static.zip' | sha256sum -c -
+          unzip -q keyboardinuts-static.zip -d _site
+          test -s _site/index.html
+          test -s _site/assets/audio/manifest.json
+          printf '%s\n' 'd19860d163a8606b380b9ccce01428e786adbb80' > _site/revision.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Publish the game
+        id: deployment
+        uses: actions/deploy-pages@v4
