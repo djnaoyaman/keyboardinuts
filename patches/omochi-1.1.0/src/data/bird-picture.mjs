@@ -1,5 +1,5 @@
 import {countReading,RULE_VERSION} from '../core/model.mjs';
-import {rows} from './bird-picture-guide.mjs';
+import {rows} from './bird-picture-guide.mjs?v=1.1.1';
 export const BIRD_PICTURE_ID='birdpic';
 export const BIRD_PICTURE_COUNT=10;
 export const BIRD_PICTURE_SCOPE='omochi-guide-v1';

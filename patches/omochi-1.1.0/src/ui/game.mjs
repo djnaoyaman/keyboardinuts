@@ -1,6 +1,6 @@
 import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs';
 import {store} from '../storage/store.mjs?v=1.1.0';
-import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.0';
+import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
 import {MATH_UNITS,DEFAULT_MATH_UNITS,MATH_FORMATS,createMathRound,gradeMath} from '../data/math.mjs';
 import {glossaryCandidate} from '../data/glossary.mjs';
 import {prefectures, DATA_VERSION as PREF_VERSION} from '../data/prefectures.mjs';
@@ -16,7 +16,7 @@ const allFacilities=[
 ];
 const available=new Set(['pref','math','kanji','fish','bug','bird','plant',...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[])]);
 const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',soon2:'soon',soon3:'soon'};
-const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:'おもちの文鳥ぐらしとコラボ。庭の鳥図鑑35種類から、毎回10問。絵を見て、鳥の名前を打とう。'};
+const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}種類。毎回10問、絵を見て名前を打とう。`};
 const miniIsland=(i,n)=>{const theta=i/n*2*Math.PI-Math.PI/2;return `<div class="mini-island" aria-hidden="true"><img src="assets/island-terrain.webp" alt=""><span style="left:${50+34*Math.cos(theta)}%;top:${50+30*Math.sin(theta)}%"></span></div>`;};
 const courseName=id=>allFacilities.find(x=>x[0]===id)?.[1]||id;
 const poolFor=id=>id==='pref'?prefectures.map(q=>({...q,scope:'jp-47',dataVersion:PREF_VERSION})):id==='fish'?fish:id===BIRD_PICTURE_ID?birdPicturePool:glossaryCandidate.filter(q=>q.course===id);
@@ -77,7 +77,7 @@ function prep(){
  ready=apple();
  let curr=allFacilities.find(x=>x[0]===selected);
  if(selected==='math'){setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">計算・20もん</span><h1>どの計算であそぶ？</h1>${mathUnitPanel()}${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);focusAct('start');return;}
- setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?'絵を見て、鳥の名前を打とう。「庭の鳥図鑑」35種類の中から、毎回10問が出ます。':'読みを打って、Enterで答えよう。'}</p>
+ setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}種類の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:'読みを打って、Enterで答えよう。'}</p>
  <div class="settings-grid"><fieldset><legend>キーボード</legend><label><input type="radio" name="input" value="roma" ${settings.input==='roma'?'checked':''}> ローマ字</label><label><input type="radio" name="input" value="jis" ${settings.input==='jis'?'checked':''}> JISかな</label></fieldset><fieldset><legend>表示する文字</legend><label><input type="radio" name="script" value="hiragana" ${settings.script==='hiragana'?'checked':''}> ひらがな</label><label><input type="radio" name="script" value="katakana" ${settings.script==='katakana'?'checked':''}> カタカナ</label></fieldset></div>
  <label for="try">ためし打ち</label><input id="try" readonly class="answer" autocomplete="off" placeholder="ここでためそう"><p id="test-msg" class="prompt">${baseTryHelp}${settings.input==='roma'?' '+romanHelp:''}</p>
   ${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);getAct('start').focus();

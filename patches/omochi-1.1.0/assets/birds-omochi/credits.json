@@ -131,6 +131,20 @@
       "originalSha256": "f2fdc2d25637ca12ecba3935664b72d50b82bcb8a261f7be58bfb9ddeca21af1"
     },
     {
+      "id": "gloster-canary",
+      "name": "グロスターカナリア",
+      "scientific": "Serinus canaria domestic breed",
+      "family": "アトリ科",
+      "picture": "birds-omochi/gloster-canary.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/gloster-canary-corona.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "c20b618cd5927f184796cad21c84898683e05af806f0dc6f3700ea9d2546c519",
+      "originalSha256": "ecd2b95ce744d9d57f9b1ffd31761d12edbdce10110f04451ca7556b36c738d6"
+    },
+    {
       "id": "red-crossbill",
       "name": "イスカ",
       "scientific": "Loxia curvirostra",

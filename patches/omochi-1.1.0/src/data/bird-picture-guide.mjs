@@ -77,6 +77,14 @@ export const rows=[
   "note": "カナリア諸島、アゾレス諸島、マデイラ諸島が原産。"
  },
  {
+  "id": "gloster-canary",
+  "name": "グロスターカナリア",
+  "reading": "ぐろすたーかなりあ",
+  "alternatives": [],
+  "picture": "birds-omochi/gloster-canary.webp",
+  "note": "ぼうしのように頭をおおう丸い羽が目印。カナリアの飼育品種で、この絵は冠羽のあるコロナです。"
+ },
+ {
   "id": "red-crossbill",
   "name": "イスカ",
   "reading": "いすか",
