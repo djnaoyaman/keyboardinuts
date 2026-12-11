@@ -31,6 +31,12 @@ jobs:
           for file in index.html src/core/model.mjs src/storage/store.mjs src/ui/game.mjs; do
             install -m 644 "$patch_dir/$file" "_site/$file"
           done
+          patch_dir=patches/omochi-1.1.0
+          (cd "$patch_dir" && sha256sum -c SHA256SUMS)
+          while read -r checksum filename; do
+            case "$filename" in index.html|src/*|assets/*) install -D -m 644 "$patch_dir/$filename" "_site/$filename";; *) exit 1;; esac
+          done < "$patch_dir/SHA256SUMS"
+          node "$patch_dir/test.mjs" _site
           printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

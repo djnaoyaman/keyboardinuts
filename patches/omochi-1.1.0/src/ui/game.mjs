@@ -1,0 +1,353 @@
+import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs';
+import {store} from '../storage/store.mjs?v=1.1.0';
+import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.0';
+import {MATH_UNITS,DEFAULT_MATH_UNITS,MATH_FORMATS,createMathRound,gradeMath} from '../data/math.mjs';
+import {glossaryCandidate} from '../data/glossary.mjs';
+import {prefectures, DATA_VERSION as PREF_VERSION} from '../data/prefectures.mjs';
+import {drawKanji50} from '../data/kanji-draw.mjs';
+import {fish,DATA_VERSION} from '../data/first-fish.mjs';
+import {score10,showScore,kanaDisplay,checkReading,draw,rankList,recordKey,ticketTarget,RULE_VERSION} from '../core/model.mjs?v=1.0.1';
+import {erase,romanPush,romanPreview,kanaPush,finalize} from '../input/reading.mjs?v=1.0.0';
+const main=document.querySelector('#main');
+const allFacilities=[
+ ['pref','都道府県',47,29,25],['math','計算',20,49,21],['kanji','漢字の読み',50,68,26],['fish','魚',10,83,41],
+ ['bug','虫',10,84,59],['bird','鳥',10,73,73],['plant','植物',10,51,81],
+ [BIRD_PICTURE_ID,'鳥の絵あて',BIRD_PICTURE_COUNT,28,74],['soon2','じゅんび中',0,15,57],['soon3','じゅんび中',0,15,42]
+];
+const available=new Set(['pref','math','kanji','fish','bug','bird','plant',...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[])]);
+const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',soon2:'soon',soon3:'soon'};
+const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:'おもちの文鳥ぐらしとコラボ。庭の鳥図鑑35種類から、毎回10問。絵を見て、鳥の名前を打とう。'};
+const miniIsland=(i,n)=>{const theta=i/n*2*Math.PI-Math.PI/2;return `<div class="mini-island" aria-hidden="true"><img src="assets/island-terrain.webp" alt=""><span style="left:${50+34*Math.cos(theta)}%;top:${50+30*Math.sin(theta)}%"></span></div>`;};
+const courseName=id=>allFacilities.find(x=>x[0]===id)?.[1]||id;
+const poolFor=id=>id==='pref'?prefectures.map(q=>({...q,scope:'jp-47',dataVersion:PREF_VERSION})):id==='fish'?fish:id===BIRD_PICTURE_ID?birdPicturePool:glossaryCandidate.filter(q=>q.course===id);
+let mathUnitSet=new Set(DEFAULT_MATH_UNITS),mathFormat=null,mathAnswer={};
+const T=['ママへのおねだりチケット','パパからぎゅっとチケット'];
+const deskTabs=[['settings','せってい'],['records','きろく帳'],['tickets','チケット帳']];
+function desk(kind,title,description,content){
+ const tab=deskTabs.findIndex(([id])=>id===kind)+1;
+ return `<div class="desk"><header class="deskbar">
+ <img src="assets/approved-logo.png" alt="すいのキーボードーナッツ" class="desk-logo">
+ <nav aria-label="島の案内所">${deskTabs.map(([id,label])=>`<button type="button" class="desk-tab" data-act="${id}"${id===kind?' aria-current="page"':''}>${label}</button>`).join('')}</nav>
+ ${button('home','島へもどる','desk-home')}</header>
+ <section class="desk-board desk-${kind}" aria-labelledby="desk-title"><header class="desk-hero">
+ <div><p class="desk-kicker">ドーナッツ島の案内所 <span>0${tab}</span></p><h1 id="desk-title" tabindex="-1">${title}</h1><p class="desk-lead">${description}</p></div><span class="desk-sticker" aria-hidden="true"></span></header>
+ ${content}</section></div>`;
+}
+const showDate=v=>new Intl.DateTimeFormat('ja-JP',{dateStyle:'short'}).format(new Date(v));
+const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const button=(a,v,css='')=>`<button type="button" class="btn ${css}" data-act="${a}">${v}</button>`;
+const top=(small=false)=>`<header class="chrome"><img class="logo" src="assets/approved-logo.png" alt="すいのキーボードーナッツ">${small?'':'<div class="tools">'+button('records','きろく')+button('tickets','チケット')+button('settings','せってい')+'</div>'}</header>`;
+const apple=()=>({kana:'',pending:''});
+let database,snapshot,phase='home',selected='fish',play=null,settings={input:'roma',script:'hiragana',reduced:false},ready=apple(),answer=apple(),lastResult=null,temporaryResult=null;
+let clockLoop=0,lockedEnter=false,lockedEsc=false,composing=false,notice='',readFailure=null,compositionEat=false,countVersion=0,starting=false,previousExplanation='';
+const originActive=()=>phase==='play';const elapsed=()=>Math.max(0,(play?.prior||0)+(originActive()?performance.now()-play.segment:0));
+const setMarkup=(next,body)=>{if(starting&&phase!==next)countVersion++;phase=next;main.innerHTML=body;audioScene(next==='play'?'play':next==='count'?'count':['home','prep','settings','tickets','records'].includes(next)?'island':'silent'); document.body.classList.toggle('reduced',!!settings.reduced);};
+const getAct=n=>main.querySelector('[data-act="'+n+'"]');
+const focusAct=n=>getAct(n)?.focus({preventScroll:true});
+const output=()=>main.querySelector('#typed');
+const shownReading=(state,mode)=>{const x=mode==='roma'?romanPreview(state):state;return kanaDisplay(x.kana,settings.script)+x.pending;};
+const outputAnswer=()=>{const x=output();if(x){x.value=shownReading(answer,play.input);x.setSelectionRange(x.value.length,x.value.length);}};
+const baseTryHelp='パソコンの入力を半角英数にしてください。';
+const romanHelp='「ん」は N を2回。ことばの最後なら N のあとで Enter でも入力できます。';
+const basePlayHelp='Enterで答える · Escで止める';
+const ticketTip='<p class="small">チケットをねらうなら「きろくに挑戦」。ヒントを見たり、途中で止めたりすると、その回はれんしゅうになります。</p>';
+const practiceMessages={hint:'ヒントを見たので、この回はれんしゅうです。',pause:'一時停止したので、この回はれんしゅうです。',away:'途中でゲーム画面を離れたので、この回はれんしゅうです。',resume:'途中から再開したので、この回はれんしゅうです。',practice:'「れんしゅう」で始めた回です。'};
+function markPractice(reason){
+ play.mode='practice';if(!play.practiceReason)play.practiceReason=reason;
+}
+function ticketMessage(p,right){
+ if(right)return 'チケットを1枚えらべます。いま選ばなくても、チケット帳から受け取れます。';
+ if(p.right)return 'この回のチケットは受け取り済みです。チケット帳で見られます。';
+ if(p.mode==='practice')return (practiceMessages[p.practiceReason]||'この回はれんしゅうです。')+' チケットは「きろくに挑戦」でねらおう。';
+ const target=ticketTarget(p.previous);
+ return '今回は、1分に'+showScore(p.score)+'文字。チケットまであと'+showScore(target-p.score)+'文字／分です。次は同じコース・打ち方'+(p.course==='math'?'・計算の種類':'')+'で'+showScore(target)+'文字／分以上をねらおう。';
+}
+function titlePage(){
+ setMarkup('title',`<section class="title-card"><img class="title-logo" src="assets/approved-logo.png" alt="すいのキーボードーナッツ"><h1 class="sr-only">すいのキーボードーナッツ</h1><img class="title-island" src="assets/island-terrain.webp" alt="" fetchpriority="high"><div class="title-controls">${button('enter-island','はじめる','primary')}${button('title-settings','音のせってい')}</div></section>`);
+ focusAct('enter-island');
+}
+function home(){
+ const exhibit=allFacilities.find(r=>r[0]===selected)||allFacilities[3];
+ const best=[...(snapshot?.runs||[])].filter(r=>r.course===exhibit[0]&&r.mode==='normal').reduce((x,r)=>x===null||r.score>x?r.score:x,null);
+ setMarkup('home',`<div class="map-layout"><div class="island-map" aria-label="ドーナッツ島"><img class="terrain" src="assets/island-terrain.webp" alt="">
+ ${allFacilities.map(([id,label,n,x,y])=>`<button class="facility" type="button" data-facility="${id}" aria-pressed="${id===selected}" ${n?'':'aria-disabled="true" tabindex="-1"'} style="left:${x}%;top:${y}%">${id===BIRD_PICTURE_ID?'<img alt="" src="assets/birds-omochi/java-sparrow.webp">':sprites[id]?'<img alt="" src="assets/'+sprites[id]+'-house.webp">':'<span class="facility-art" aria-hidden="true">'+(n?'· · ·':'⚒')+'</span>'}<span class="label">${label}</span></button>`).join('')}</div>${top()}<aside class="guide card"><span class="tag">ドーナッツ島</span><h1>${exhibit[1]}</h1><p class="count">${exhibit[2]||'－'} もん</p><p>${summaries[selected]||'このコースは制作中です。'}</p>${available.has(selected)?'<p class="small">このコース全体の最高：'+(best===null?'まだありません':showScore(best)+'文字／分')+'</p>':''}${available.has(selected)?button('prep','あそぶ','primary'):''}${snapshot?.actives?.length?button('saved','つづきから（練習）'):''}</aside></div>`);
+}
+const mathUnitPanel=()=>`<fieldset><legend>習った計算をえらぶ</legend><div class="math-units">${MATH_UNITS.map(u=>`<label><input type="checkbox" data-math-unit="${u.id}" ${mathUnitSet.has(u.id)?'checked':''}> ${safe(u.label)}</label>`).join('')}</div></fieldset><p id="test-msg" class="prompt">答えに上の数字キーとテンキーの両方を使えます。</p>`;
+function prep(){
+ ready=apple();
+ let curr=allFacilities.find(x=>x[0]===selected);
+ if(selected==='math'){setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">計算・20もん</span><h1>どの計算であそぶ？</h1>${mathUnitPanel()}${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);focusAct('start');return;}
+ setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?'絵を見て、鳥の名前を打とう。「庭の鳥図鑑」35種類の中から、毎回10問が出ます。':'読みを打って、Enterで答えよう。'}</p>
+ <div class="settings-grid"><fieldset><legend>キーボード</legend><label><input type="radio" name="input" value="roma" ${settings.input==='roma'?'checked':''}> ローマ字</label><label><input type="radio" name="input" value="jis" ${settings.input==='jis'?'checked':''}> JISかな</label></fieldset><fieldset><legend>表示する文字</legend><label><input type="radio" name="script" value="hiragana" ${settings.script==='hiragana'?'checked':''}> ひらがな</label><label><input type="radio" name="script" value="katakana" ${settings.script==='katakana'?'checked':''}> カタカナ</label></fieldset></div>
+ <label for="try">ためし打ち</label><input id="try" readonly class="answer" autocomplete="off" placeholder="ここでためそう"><p id="test-msg" class="prompt">${baseTryHelp}${settings.input==='roma'?' '+romanHelp:''}</p>
+  ${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);getAct('start').focus();
+}
+function resetAnswer(){answer=apple();mathAnswer={};mathFormat=play?.questions[play.index]?.defaultFormat||null;}
+function mathFields(q){
+ const fm=MATH_FORMATS[mathFormat||q.defaultFormat];
+ return `<div class="answer-wrap"><p class="answers-help">${safe(fm.label)}${q.formats.length>1?` <label>答え方 <select id="math-format">${q.formats.map(k=>`<option value="${safe(k)}" ${k===mathFormat?'selected':''}>${safe(MATH_FORMATS[k].label)}</option>`).join('')}</select></label>`:''}</p><div class="math-fields">${fm.fields.map(f=>`<label>${safe(f.label)}<input id="math-${f.id}" data-number="${f.id}" type="text" inputmode="${f.inputMode}" maxlength="64" autocomplete="off" class="answer" value="${safe(mathAnswer[f.id]||'')}"></label>`).join('')}</div><p id="feedback" class="prompt" role="status">${notice?safe(notice):'Enterで進む · Escで止める'}</p></div>`;
+}
+function showPlay(){
+ const q=play.questions[play.index];
+ setMarkup('play',top(true)+`<section class="game-shell card" aria-labelledby="game-prompt"><div class="game-top"><div><span class="tag ${play.mode==='practice'?'practice':''}">${play.mode==='practice'?'れんしゅう':'きろくに挑戦'}</span><p>${courseName(play.course)} · ${play.input==='number'?'数字':play.input==='jis'?'JISかな':'ローマ字'}</p></div><div><p>${play.index+1} / ${play.questions.length} もん</p><p class="counter"><span id="running">${(elapsed()/1000).toFixed(2)}</span> 秒</p></div>${miniIsland(play.index,play.questions.length)}</div>
+ <progress aria-label="島を一周するまで" class="progress" value="${play.index}" max="${play.questions.length}"></progress>
+ <h1 id="game-prompt" class="problem">${q.picture?`<figure class="bird-picture"><img alt="${safe(q.alt)}" src="assets/${safe(q.picture)}"><figcaption>この鳥の名前は？</figcaption></figure>`:q.shape?`<img alt="${safe(q.alt)}" src="assets/${safe(q.shape)}">`:safe(q.display)}</h1>
+ ${play.input!=='number'?'<p class="question-context"'+(q.context?'':' aria-hidden="true"')+'>'+(q.context?safe(q.context):'&nbsp;')+'</p>':''}
+ ${play.input==='number'?mathFields(q):`<div class="answer-wrap"><label class="sr-only" for="typed">${q.picture?'鳥の名前':'漢字の読み'}</label><input readonly class="answer" id="typed" autocomplete="off" placeholder="${q.picture?'ここに鳥の名前を打つ':'ここに読みを打つ'}" aria-describedby="feedback" aria-keyshortcuts="Enter Escape"><p id="feedback" class="prompt" role="status">${notice?safe(notice):'Enterで答える · Escで止める'}</p></div>`}
+ <div class="controls">${button('submit','答える','primary')}${button('hint','ヒント')}${button('pause','一時停止')}</div>${previousExplanation?'<details class="prev-explanation"><summary>前の問題の解説</summary><p>'+safe(previousExplanation)+'</p></details>':''}</section>`);
+ outputAnswer(); (output()||main.querySelector('[data-number]'))?.focus({preventScroll:true});
+}
+const checkpoint=()=>{const c={...play,prior:Math.round(elapsed())};delete c.segment;delete c.lastM;delete c.lastW;return c;};
+function beginLoop(){
+ if(clockLoop)cancelAnimationFrame(clockLoop);
+ const loop=()=>{
+  if(!originActive())return;
+  if(discontinuity())return;
+  const n=main.querySelector('#running');if(n)n.textContent=(elapsed()/1000).toFixed(2);
+  clockLoop=requestAnimationFrame(loop);
+ };
+ clockLoop=requestAnimationFrame(loop);
+}
+function discontinuity(){
+ if(!originActive())return false;
+ const m=performance.now(),w=Date.now(),gap=m-play.lastM,div=Math.abs((w-play.lastW)-gap);
+ if(gap>=5000||div>=2000||document.hidden){
+  pause('画面を離れたので、この回は練習としてつづけられます。',play.lastM,'away');return true;
+ }
+ play.lastM=m;play.lastW=w;return false;
+}
+async function start(mode,saved=null){
+ if(starting)return;
+ if(!database){notice='保存を用意できません。読み込み直してください。';return pausedError(notice);}
+ if(saved){play={...saved};markPractice('resume');}
+ else {
+  try {
+   let q,scope,frameVersion=RULE_VERSION,frameData=DATA_VERSION;
+   if(selected==='math'){
+    const x=createMathRound([...mathUnitSet]);q=x.questions;scope=x.rankKey;frameVersion=x.rulesVersion;frameData='math-generators-v1';
+   } else {const pool=poolFor(selected);q=selected==='kanji'?drawKanji50():draw(pool,allFacilities.find(x=>x[0]===selected)[2]);scope=q[0].scope;frameData=q[0].dataVersion;}
+   play={id:crypto.randomUUID(),course:selected,scope,difficulty:'standard',input:selected==='math'?'number':settings.input,script:settings.script,ruleVersion:frameVersion,dataVersion:frameData,mode,questions:q,index:0,prior:0,errors:0,wrongQuestions:[],usedHint:false,practiceReason:mode==='practice'?'practice':undefined};
+  }catch(e){let msg=document.querySelector('#test-msg');if(msg)msg.textContent=mathUnitSet.size===0&&selected==='math'?'計算の種類を一つ以上えらぼう。':'使用できる問題が足りません。';return;}
+ }
+ if(play.course==='pref'||play.course===BIRD_PICTURE_ID){
+  const preflightV=++countVersion; const intended=play.course,originPhase=phase;starting=true;const msg=document.querySelector('#test-msg');if(msg)msg.textContent=play.course==='pref'?'地図を読み込んでいます。':'図鑑の絵を読み込んでいます。';
+  let timer;try{await Promise.race([Promise.all(play.questions.map(q=>{const i=new Image();i.src='assets/'+(q.shape||q.picture);return i.decode();})),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),12000);})]);}
+  catch{if(preflightV===countVersion&&phase===originPhase){const error='問題の絵を読み込めませんでした。接続を確かめてもう一度ためしてください。';if(msg)msg.textContent=error;else pausedError(error);}return;}finally{clearTimeout(timer);starting=false;}
+  if(preflightV!==countVersion||selected!==intended||phase!==originPhase||!['prep','home',...(saved?['saved']:[])].includes(phase))return;
+ }
+ resetAnswer();previousExplanation='';notice='';
+ const v=++countVersion;
+ setMarkup('count',top(true)+`<div class="shell card go-card"><h1>よーい</h1><p id="count" class="counter">3</p><p>はじまったら、入力できます。</p>${button('cancel','島へ戻る')}</div>`);
+ sfx('jingle-launch');const c=checkpoint();try{await database.saveActive(c);}catch(e){pausedError('いまは途中の記録を保存できません。もう一度試してください。');return;}
+ for(let i=3;i>0;i--){if(v!==countVersion)return;main.querySelector('#count').textContent=i;await new Promise(r=>setTimeout(r,1000));}
+ if(v!==countVersion)return;
+ if(document.hidden){
+  markPractice('away');showPause('画面を離れました。練習としてつづけられます。');
+  database.saveActive(checkpoint()).catch(()=>{});return;
+ }
+ play.segment=performance.now();play.lastM=play.segment;play.lastW=Date.now();showPlay();beginLoop();
+}
+function pausedError(msg){setMarkup('error',top(true)+`<div class="shell card"><h1>まだ保存を使えません</h1><p>${safe(msg)}</p>${button('home','島へ戻る')}</div>`);}
+function showPause(msg){
+ setMarkup('pause',top(true)+`<div class="shell card"><h1>ひと休み</h1><p role="status">${safe(msg)}</p><p>${play.index}問せいかい。続けても、ふつうの記録と券には入りません。</p><div class="controls">${button('go-on','れんしゅうでつづける','primary')}${button('home','島へ戻る')}</div></div>`);focusAct('go-on');
+}
+function pause(msg,at=performance.now(),reason='pause'){
+ if(!originActive())return;
+ play.prior=Math.round(Math.max(0,play.prior+at-play.segment));
+ markPractice(reason);const c={...play};delete c.segment;delete c.lastM;delete c.lastW;
+ showPause(msg);database?.saveActive(c).then(()=>{if(snapshot)snapshot.active=c;}).catch(()=>{});
+}
+function feedback(msg,isWrong){
+ const el=main.querySelector('#feedback');if(el){el.textContent=msg;el.classList.toggle('wrong',isWrong);}
+}
+async function saveResult(){
+ setMarkup('saving',top(true)+`<div class="shell card"><h1>ゴール！</h1><p role="status">きろくを保存しています。</p></div>`);
+ try{lastResult=await database.complete(temporaryResult);snapshot=await database.read();temporaryResult=null;result();sfx(lastResult.newBest?'sfx-record':'sfx-clear');}
+ catch(e){setMarkup('save-error',top(true)+`<div class="shell card"><h1>ゴール！</h1><p>結果は残しています。保存をもう一度ためせます。</p>${button('retry-save','もう一度保存する','primary')} ${button('export-result','結果をファイルに残す')}</div>`);}
+}
+async function submit(){
+ if(!originActive()||discontinuity())return;
+ const q=play.questions[play.index];
+ let j;
+ if(play.input==='number'){
+  const fields=MATH_FORMATS[mathFormat].fields;
+  j=gradeMath(q,{format:mathFormat,values:fields.map(x=>mathAnswer[x.id]||'')});
+  if(!j.ok){feedback(j.message,true);if(j.code==='incorrect'){sfx('sfx-incorrect');play.errors++;if(!play.wrongQuestions.includes(q.id))play.wrongQuestions.push(q.id);}if(j.field)main.querySelector('#math-'+j.field)?.focus();return;}
+ }else{
+  const a=play.input==='roma'?finalize(answer):answer;
+  if(a.pending){feedback('まだローマ字が残っています。入力をなおそう。',true);return;}
+  j=checkReading(a.kana,q);
+ }
+ if(!j.ok){
+  if(j.error==='wrong'){
+   sfx('sfx-incorrect');play.errors++;if(!play.wrongQuestions.includes(q.id))play.wrongQuestions.push(q.id);
+  }
+  feedback(j.error==='empty'?'まだ文字が入っていません。':j.error==='format'?'かなで読みを入力してね。':'もう一度。文字を見直して Enter。',true);output().focus({preventScroll:true});return;
+ }
+ let ms=Math.max(1,Math.round(elapsed()));
+ if(play.index+1===play.questions.length){
+  const total=play.questions.reduce((z,a)=>z+a.answerChars,0);
+  temporaryResult={...checkpoint(),questions:undefined,problemIds:play.questions.map(x=>x.id),benchmark:total,elapsed:ms,finishedAt:Date.now(),score:score10(total,ms),questionCount:play.questions.length,firstCorrect:play.questions.length-play.wrongQuestions.length,finalExplanation:q.picture?(q.displayName+'：'+q.explanation):(q.explanation||'')};
+  return saveResult();
+ }
+ sfx('sfx-correct');previousExplanation=q.picture?(q.displayName+'：'+q.explanation):(q.explanation||'');play.index++;resetAnswer();notice=q.picture?'正解！ '+q.displayName+'。つぎの鳥です。':'正解！ つぎの問題です。';showPlay();
+ const c=checkpoint();database.saveActive(c).catch(()=>feedback('途中の記録を保存できませんでした。終わったら結果をもう一度保存できます。',true));
+}
+function result(){
+ let p=lastResult;let msg=p.mode==='practice'?'練習でゴール！':p.newBest?'自己ベスト！':'ゴール！';
+ const right=snapshot?.rights.find(r=>r.playId===p.id&&!r.claimed);
+ setMarkup('result',top(true)+`<div class="shell card"><span class="tag">${courseName(p.course)} · ${p.questionCount||10}問クリア</span><h1>${msg}</h1><div class="report"><div>かかった時間<strong>${(p.elapsed/1000).toFixed(2)}</strong>秒</div><div>1分に<strong>${showScore(p.score)}</strong>文字</div><div>今回の順位<strong>${p.rank}</strong>位</div></div><p>一回で正解：${p.firstCorrect} / ${p.questionCount||10}問</p>${p.previous!==null?'<p>直前までの最高記録：'+showScore(p.previous)+'文字／分。今回との差：'+(p.score>=p.previous?'+':'')+showScore(p.score-p.previous)+'</p>':''}${p.finalExplanation?'<details><summary>最後の問題の解説</summary><p>'+safe(p.finalExplanation)+'</p></details>':''}${p.newBest?'<p class="new-record-ribbon">☆ あたらしい記録 ☆</p>':''}<p class="ticket-status">${safe(ticketMessage(p,right))}</p>${p.course===BIRD_PICTURE_ID?`<p class="small">絵：<a href="${BIRD_GUIDE}">おもちの文鳥ぐらし「庭の鳥図鑑」</a> ／ <a href="assets/birds-omochi/credits.json">絵の出典</a></p>`:''}<div class="controls">${right?button('claim-'+p.id,'チケットをえらぶ','primary'):''}${button('tickets','チケット帳')}${button('prep','もう一度')}${button('home','島へ')}</div></div>`);focusAct(right?'claim-'+p.id:'home');
+}
+async function tickets(){
+ snapshot=await database.read();
+ const pending=snapshot.rights.filter(x=>!x.claimed),stock=snapshot.tickets.filter(x=>x.usedAt===null),used=snapshot.tickets.filter(x=>x.usedAt!==null);
+ const ticketCard=(kind,label,icon)=>`<article class="coupon coupon-${kind}"><div><span class="coupon-icon" aria-hidden="true">${icon}</span><h2>${label}</h2></div><p aria-label="${stock.filter(t=>t.kind===kind).length}枚"><strong>${stock.filter(t=>t.kind===kind).length}</strong> 枚</p></article>`;
+ const row=t=>`<li class="receipt"><div><strong>${t.kind==='mom'?T[0]:T[1]}</strong><span>${safe(courseName(t.course))} ・ ${showDate(t.createdAt)} に取得</span></div>${t.usedAt===null?button('confirm-'+t.id,'つかった'):`<span class="used-mark">使用済み ・ ${showDate(t.usedAt)}</span>`}</li>`;
+ const notice=pending.length?`<section class="pick-coupon"><div><h2>まだ受け取っていないチケット</h2><p>1回につき、好きなチケットを1枚えらべます。</p></div><div class="receipt-list">${pending.map(r=>button('claim-'+r.playId,'チケットをえらぶ','primary')).join('')}</div></section>`:'';
+ setMarkup('tickets',desk('tickets','チケット帳','もらったチケットをしまっておくところ。おうちの人といっしょにつかおう。',`
+ <div class="coupon-grid">${ticketCard('mom',T[0],'★')}${ticketCard('dad',T[1],'♥')}</div>
+ ${notice}<section class="desk-panel coupon-history"><h2>つかえるチケット</h2>
+ ${stock.length?`<ul class="receipt-list">${stock.map(row).join('')}</ul>`:'<p class="empty-line">まだチケットはありません。自己ベストをねらってみよう。</p>'}
+ ${used.length?`<details><summary>つかったチケット（${used.length}枚）</summary><ul class="receipt-list">${used.map(row).join('')}</ul></details>`:''}
+ </section>`));main.querySelector('#desk-title')?.focus({preventScroll:true});
+}
+async function savedGames(){
+ snapshot=await database.read();
+ setMarkup('saved',top(true)+`<div class="shell card"><h1>どの続きから？</h1><p>途中からの回は、練習です。</p><p id="test-msg" class="prompt" role="status"></p><div class="ticket-list">${snapshot.actives.map(p=>'<div class="ticket">'+button('resume-'+p.id,safe(courseName(p.course)+' '+p.index+'/'+p.questions.length+'問'))+'</div>').join('')||'<p>途中の記録はありません。</p>'}</div><div class="controls">${button('home','島へ')}</div></div>`);
+}
+function choose(id){
+ setMarkup('choose',top(true)+`<div class="shell card"><h1>どちらにする？</h1><p>一枚だけ受け取れます。</p><div class="controls">${button('choose-mom-'+id,T[0],'primary')}${button('choose-dad-'+id,T[1],'primary')}${button('tickets','あとで')}</div></div>`);
+}
+async function records(){
+ snapshot=await database.read();
+ const row=p=>`<li><span class="rank-chip">${p.rank}位</span><strong>${showScore(p.score)} <small>文字／分</small></strong><span>${(p.elapsed/1000).toFixed(2)} 秒</span></li>`;
+ const groups=m=>[...new Set(snapshot.runs.filter(p=>p.mode===m).map(recordKey))].map(k=>{
+  const rows=rankList(snapshot.runs.filter(p=>recordKey(p)===k)),p=rows[0];
+  const scope=p.course==='math'?MATH_UNITS.filter(u=>p.scope.includes(u.id)).map(u=>u.label).join('、'):p.questionCount+'問';
+  return `<article class="record-card"><header><h3>${safe(courseName(p.course))}</h3><span>${p.input==='roma'?'ローマ字':p.input==='jis'?'JISかな':'数字'}</span></header><p class="small">${safe(scope)}</p><ol class="record-list">${rows.slice(0,3).map(row).join('')}</ol>${rows.length>3?`<details><summary>ほかの記録（${rows.length-3}回）</summary><ol class="record-list">${rows.slice(3).map(row).join('')}</ol></details>`:''}</article>`;
+ }).join('');
+ const normal=groups('normal'),practice=groups('practice');
+ setMarkup('records',desk('records','きろく帳','コースごとの自己ベストや、れんしゅうの歩みを見られます。',`
+ <div class="desk-goal"><b>最初のチケットの目標</b><span><strong>60.1</strong> 文字／分</span></div>
+ <section class="desk-panel"><h2>きろくに挑戦</h2><div class="record-grid">${normal||'<p class="empty-line">まだ通常の記録はありません。</p>'}</div></section>
+ <section class="desk-panel practice-panel"><h2>れんしゅう</h2><div class="record-grid">${practice||'<p class="empty-line">まだれんしゅうの記録はありません。</p>'}</div></section>`));main.querySelector('#desk-title')?.focus({preventScroll:true});
+}
+const bgChoices=(picked)=>soundCatalog.assets.filter(x=>x.kind==='bgm').map(a=>`<option value="${safe(a.id)}" ${picked===a.id?'selected':''}>${safe(a.title)}</option>`).join('');
+const toggle=(text,attrs,checked)=>`<label class="desk-toggle"><span>${text}</span><input type="checkbox" ${attrs} ${checked?'checked':''}><span class="desk-switch" aria-hidden="true"></span></label>`;
+const volume=(k,label,val)=>`<div class="desk-volume"><label for="level-${k}">${label}</label><output data-level="${k}" for="level-${k}">${Math.round(val*100)}%</output><input id="level-${k}" type="range" data-audio="${k}" min="0" max="1" step=".01" value="${safe(val)}"></div>`;
+function setting(){
+ setMarkup('settings',desk('settings','せってい','音や画面を、自分があそびやすいように整えよう。',`
+ <div class="desk-settings-grid">
+ <section class="desk-panel setting-music"><h2><span aria-hidden="true">♪</span> 音楽</h2>
+ <label class="desk-select"><span>島の曲</span><select data-audio="bgmIsland">${bgChoices(settings.bgmIsland||'bgm-01')}</select></label>
+ <label class="desk-select"><span>あそぶときの曲</span><select data-audio="bgmPlay">${bgChoices(settings.bgmPlay||'bgm-04')}</select></label>
+ ${volume('bgm','音楽の音量',settings.bgm??.34)}${toggle('音楽を止める','data-audio="muteMusic"',settings.muteMusic)}</section>
+ <section class="desk-panel setting-effects"><h2><span aria-hidden="true">✦</span> 効果音</h2>
+ <p class="small">正解したときや、キーを打つときの音です。</p>
+ ${volume('sfx','効果音の音量',settings.sfx??.40)}${toggle('効果音を止める','data-audio="muteEffects"',settings.muteEffects)}${toggle('打つ音を鳴らす','data-audio="keyEffects"',settings.keyEffects!==false)}</section>
+ <section class="desk-panel setting-access"><h2><span aria-hidden="true">◐</span> 見やすさ</h2>
+ ${toggle('画面の動きをひかえめにする','id="reduced"',settings.reduced)}</section>
+ <section class="desk-panel setting-backup"><h2><span aria-hidden="true">↓</span> 記録のバックアップ</h2>
+ <p class="small">記録とチケットをファイルに保存できます。</p>
+ <div class="controls">${button('export','記録を書き出す')}${button('import','記録を読み込む')}</div>
+ <input type="file" id="import-file" accept=".json,application/json" hidden><p id="settings-msg" role="status"></p></section>
+ </div>`));main.querySelector('#desk-title')?.focus({preventScroll:true});
+}
+function dl(contents,name){const url=URL.createObjectURL(new Blob([contents],{type:'application/json'}));const a=document.createElement('a');a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),250);}
+function activate(id){const el=main.querySelector('[data-facility="'+id+'"]');if(!el||el.getAttribute('aria-disabled')==='true')return;
+ if(selected===id&&available.has(id))return prep();selected=id;home();main.querySelector('[data-facility="'+id+'"]')?.focus();}
+main.addEventListener('click',async e=>{
+ const facility=e.target.closest('[data-facility]');if(facility)return activate(facility.dataset.facility);
+ const t=e.target.closest('[data-act]')?.dataset.act;if(!t)return;
+ void allowAudio();sfx('sfx-menu');
+ try{
+ if(t==='enter-island'){settings.seenIntro=true;await database.putSettings({seenIntro:true});home();}
+ else if(t==='title-settings'){setting();}
+ else if(t==='home'){if(!database){location.reload();return;}snapshot=await database.read();if(!settings.seenIntro)titlePage();else home();}
+ else if(t==='cancel'){countVersion++;home();}
+ else if(t==='settings')setting();
+ else if(t==='prep')prep();
+ else if(t==='start'||t==='practice')start(t==='practice'?'practice':'normal');
+ else if(t==='saved')await savedGames();
+ else if(t.startsWith('resume-')){const a=(await database.read()).actives.find(x=>x.id===t.slice(7));if(a){selected=a.course;start('practice',a);}else await savedGames();}
+ else if(t==='submit')submit();
+ else if(t==='pause')pause('この回は練習としてつづけられます。');
+ else if(t==='go-on'){markPractice('pause');play.segment=performance.now();play.lastM=play.segment;play.lastW=Date.now();notice='';showPlay();beginLoop();}
+ else if(t==='hint'){if(!originActive()||discontinuity())return;markPractice('hint');play.usedHint=true;let q=play.questions[play.index];notice=play.input==='number'?'答えのめやす：'+q.canonical.values.join(' ／ '):'ヒント：'+(q.region||q.context||q.explanation||'')+'　読み：'+kanaDisplay(q.answer,settings.script);showPlay();database.saveActive(checkpoint()).catch(()=>{});}
+ else if(t==='retry-save')saveResult();
+ else if(t==='export-result')dl(database.exportRecovery(temporaryResult,snapshot.profileId),'keyboardinuts-pending-result.json');
+ else if(t==='tickets')await tickets();
+ else if(t==='records')await records();
+ else if(t.startsWith('claim-'))choose(t.slice(6));
+ else if(t.startsWith('choose-')){const m=t.match(/^choose-(mom|dad)-(.+)$/);const c=await database.claim(m[2],m[1]);if(c.status==='claimed')sfx('sfx-ticket');tickets();}
+ else if(t.startsWith('confirm-')){const id=t.slice(8);setMarkup('confirm',top(true)+'<div class="shell card"><h1>このチケットを使った？</h1><p>親子でたしかめてから押してください。</p>'+button('use-'+id,'つかった','primary')+' '+button('tickets','まだ')+'</div>');}
+ else if(t.startsWith('use-')){await database.use(t.slice(4));tickets();}
+ else if(t==='export')dl(await database.exportData(),'keyboardinuts-backup.json');
+ else if(t==='import')main.querySelector('#import-file')?.click();
+ }catch(err){pausedError(err.message);}
+});
+main.addEventListener('change',async e=>{
+ const t=e.target;if(t.dataset.mathUnit){if(t.checked)mathUnitSet.add(t.dataset.mathUnit);else mathUnitSet.delete(t.dataset.mathUnit);database?.putSettings({mathUnits:[...mathUnitSet]}).catch(()=>{});return;}
+ if(t.id==='math-format'){mathFormat=t.value;showPlay();return;}
+ if(t.dataset.audio){const key=t.dataset.audio;settings[key]=t.type==='checkbox'?t.checked:t.type==='range'?Number(t.value):t.value;configureAudio(settings);database?.putSettings({[key]:settings[key]}).catch(()=>{});}
+ if(t.name==='input'||t.name==='script'){settings[t.name]=t.value;ready=apple();main.querySelector('#try').value='';main.querySelector('#test-msg').textContent=baseTryHelp+(settings.input==='roma'?' '+romanHelp:'');database?.putSettings({[t.name]:t.value}).catch(()=>{});}
+ if(t.id==='reduced'){settings.reduced=t.checked;document.body.classList.toggle('reduced',t.checked);database?.putSettings({reduced:t.checked}).catch(()=>{});}
+ if(t.id==='import-file'&&t.files[0]){
+  try{const restored=await database.restore(await t.files[0].text());snapshot=await database.read();settings=snapshot.settings;mathUnitSet=new Set(settings.mathUnits??DEFAULT_MATH_UNITS);configureAudio(settings);if(restored.recovered){lastResult=restored.recovered;selected=lastResult.course;result();}else{setting();main.querySelector('#settings-msg').textContent=restored.merged?'記録を追加しました。今の設定はそのままです。':'記録と設定を読み込みました。以前に使った券がないか、親子で確認してください。';}}
+  catch(err){main.querySelector('#settings-msg').textContent=err.message;}
+ }
+});
+main.addEventListener('beforeinput',e=>{
+ const el=e.target;if(!originActive()||!el.dataset.number)return;
+ if(e.isComposing||composing||/composition/i.test(e.inputType||'')||(e.data!==null&&e.data!==undefined&&!/^[0-9.]+$/.test(e.data.normalize('NFKC'))))e.preventDefault();
+});
+main.addEventListener('input',e=>{
+ const el=e.target;
+ if(phase==='settings'&&el.matches('input[type="range"][data-audio]')){
+  const label=main.querySelector('[data-level="'+el.dataset.audio+'"]');if(label)label.textContent=Math.round(Number(el.value)*100)+'%';return;
+ }
+ if(!originActive()||!el.dataset.number)return;
+ if(e.isComposing||composing||/composition/i.test(e.inputType||'')||!/^[0-9.]*$/.test(el.value.normalize('NFKC'))){el.value=mathAnswer[el.dataset.number]||'';return;}
+ const n=el.value.normalize('NFKC');if(n!==el.value)el.value=n;
+ mathAnswer[el.dataset.number]=n;
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&originActive())pause('画面を離れたので、次は練習としてつづけます。',play.lastM,'away');});
+document.addEventListener('compositionstart',()=>{composing=true;});
+document.addEventListener('compositionend',e=>{composing=false;compositionEat=true;if(originActive()&&e.target.dataset.number)e.target.value=mathAnswer[e.target.dataset.number]||'';});
+document.addEventListener('keyup',e=>{if(e.key==='Enter'){lockedEnter=false;compositionEat=false;}if(e.key==='Escape')lockedEsc=false;},true);
+document.addEventListener('keydown',e=>{
+ if((e.target===output()||e.target?.id==='try'||e.target?.dataset?.number)&&(composing||e.isComposing||e.keyCode===229)){
+  if(e.key==='Enter')lockedEnter=true;if(e.key==='Escape')lockedEsc=true;
+  if(originActive())feedback('日本語入力をオフにして、半角英数キーで打ってね。',false);else if(phase==='prep')main.querySelector('#test-msg').textContent=baseTryHelp;return;
+ }
+ if(e.key==='Enter'&&(lockedEnter||e.repeat||(compositionEat&&(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number)))){e.preventDefault();return;}
+ if(e.key==='Escape'&&(lockedEsc||e.repeat)){e.preventDefault();return;}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(phase==='home'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&e.target.closest('[data-facility]')){
+  e.preventDefault();let n=allFacilities.findIndex(f=>f[0]===e.target.dataset.facility);const live=available.size;n=(n+(['ArrowLeft','ArrowUp'].includes(e.key)?live-1:1))%live;main.querySelectorAll('[data-facility]')[n].focus();return;
+ }
+ if(originActive()&&e.key==='Escape'){lockedEsc=true;e.preventDefault();return pause('練習としてつづけられます。');}
+ if(phase==='prep'&&e.target.id==='try'){
+  if(e.key==='Backspace'){e.preventDefault();ready=erase(ready);}
+  else if(e.key==='Enter'){e.preventDefault();lockedEnter=true;if(settings.input==='roma')ready=finalize(ready);}
+  else if(e.repeat)return;
+  else if(settings.input==='jis'){const next=kanaPush(ready,e.code,e.shiftKey);if(next===ready)return;e.preventDefault();ready=next;}
+  else if(/^[a-zA-Z'-]$/.test(e.key)){e.preventDefault();ready=romanPush(ready,e.key);}
+  e.target.value=shownReading(ready,settings.input);
+  main.querySelector('#test-msg').textContent=baseTryHelp+(settings.input==='roma'?' '+romanHelp:'');return;
+ }
+ if(originActive()&&e.target.dataset.number){
+  if(e.key==='Enter'){e.preventDefault();lockedEnter=true;let fs=[...main.querySelectorAll('[data-number]')],i=fs.indexOf(e.target);if(i+1<fs.length){fs[i+1].focus();return;}return submit();}
+  return;
+ }
+ if(!originActive()||e.target!==output())return;
+ if(e.key==='Enter'){e.preventDefault();lockedEnter=true;return submit();}
+ if(e.key==='Backspace'){e.preventDefault();answer=erase(answer);outputAnswer();feedback(play.input==='roma'&&answer.pending==='n'?romanHelp:basePlayHelp,false);return;}
+ if(e.repeat)return;
+ if(play.input==='jis'){const x=kanaPush(answer,e.code,e.shiftKey);if(x===answer)return;e.preventDefault();answer=x;outputAnswer();sfx('sfx-key');}
+ else if(/^[a-zA-Z'-]$/.test(e.key)){e.preventDefault();answer=romanPush(answer,e.key);outputAnswer();feedback(answer.pending==='n'?romanHelp:basePlayHelp,false);sfx('sfx-key');}
+},true);
+document.addEventListener('drop',e=>{if(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number)e.preventDefault();});
+document.addEventListener('paste',e=>{if(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number){e.preventDefault();if(originActive())feedback('答えはキーボードで打ってね。',false);}});
+try{database=await store();snapshot=await database.read();settings=snapshot.settings;mathUnitSet=new Set(settings.mathUnits??DEFAULT_MATH_UNITS);configureAudio(settings);if(settings.seenIntro)home();else titlePage();}
+catch(e){readFailure=e;pausedError(e.message);}

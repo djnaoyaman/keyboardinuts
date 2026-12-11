@@ -1,0 +1,498 @@
+{
+  "title": "おもちの文鳥ぐらし・庭の鳥図鑑",
+  "guide": "https://djnaoyaman.github.io/buncho-ureshi/game/",
+  "sourceCatalog": "https://github.com/djnaoyaman/buncho-ureshi/blob/1dbb5ca1b7c364d1d1611b19b5c890081a6aa3bf/src/data/encounter-catalog.js",
+  "credit": "おもちの文鳥ぐらしの既存図鑑イラストを使用。トリミングや色の加工はせず、表示用に縮小してWebP化。写真素材は不使用。",
+  "birds": [
+    {
+      "id": "java-sparrow",
+      "name": "ブンチョウ",
+      "scientific": "Padda oryzivora",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/java-sparrow.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/sakura.webp",
+      "originalSize": [
+        1157,
+        1359
+      ],
+      "sha256": "237e503a59cab6ea431fa7b34214b27514ad3ce35ce142203e1983a1fea31f7f",
+      "originalSha256": "d5035f9cef6551c0e69b806f40eab650417716222dba1c2613641fdc7528fa5c"
+    },
+    {
+      "id": "gouldian-finch",
+      "name": "コキンチョウ",
+      "scientific": "Chloebia gouldiae",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/gouldian-finch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/gouldian-red-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "970f7ebef4f1c18e33a06dff864495913af17d33a6a61e378f553f858fe13e46",
+      "originalSha256": "fec10a2e9f8cac867587f5412718537ce4cf1627529224ee8dc0ed0525c6b053"
+    },
+    {
+      "id": "double-barred-finch",
+      "name": "カノコスズメ",
+      "scientific": "Stizoptera bichenovii",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/double-barred-finch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/doublebarred-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "14440240a1bd113351d209fbabebe04fbfbca7052bbeacad32db1bfd92a75367",
+      "originalSha256": "845c1cbe6435499123b633335ccfad1ecf7908e22dd8e17b9ace9fed75caa8ea"
+    },
+    {
+      "id": "diamond-firetail",
+      "name": "ダイヤモンドフィンチ",
+      "scientific": "Stagonopleura guttata",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/diamond-firetail.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/diamond-firetail-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "9a70b2e4031394a3a180259da9ea918da9a5910e8f7a94bf2d62c6e0b95afaa2",
+      "originalSha256": "102c93f1f7879264c8d8ed7fe4568d97402ddef442210549da9664ef4f96f16e"
+    },
+    {
+      "id": "star-finch",
+      "name": "コモンチョウ",
+      "scientific": "Emblema ruficauda",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/star-finch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/star-finch-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "d759f4797ffc580934705c3cece0ba01409d86f3a425241a0c2ebca7c4e52b15",
+      "originalSha256": "77cdf4b680a55d0550fd4123a95b7103766348810b875b2635559af9eb0ae6be"
+    },
+    {
+      "id": "white-headed-munia",
+      "name": "ヘキチョウ",
+      "scientific": "Lonchura maja",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/white-headed-munia.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/white-headed-munia-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "55837543b3e4c2d45720afbd5a476f407c537df340d1b80eeca5ee525222da3b",
+      "originalSha256": "3be496283f247dfcf761320ebcf610e40152b1e06aeb8d43c187813676121224"
+    },
+    {
+      "id": "zebra-finch",
+      "name": "キンカチョウ",
+      "scientific": "Taeniopygia castanotis",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/zebra-finch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/zebra-finch-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "31af96ce9263d872a21220caeb3aa45dc69d219d3d14a437ac2937d6d58fe297",
+      "originalSha256": "f04a0d93c515f947b168e39e12ea51d06d92ca9095ce8b35e655ba78b82a80a8"
+    },
+    {
+      "id": "red-avadavat",
+      "name": "ベニスズメ",
+      "scientific": "Amandava amandava",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/red-avadavat.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/red-avadavat-female.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "9cab56fac9a1c81d7abe57ebbc1dcc1bdf27d9d8fbadefd624a9ed72bfc2d6ef",
+      "originalSha256": "e03163db94a15eee9c15fdbd8348017a15af3fdb04bbc345b589a2c4740d84d2"
+    },
+    {
+      "id": "atlantic-canary",
+      "name": "カナリア（野生型）",
+      "scientific": "Serinus canaria",
+      "family": "アトリ科",
+      "picture": "birds-omochi/atlantic-canary.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/atlantic-canary-wild.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "81274fa7aec45773a24a3be091dd2acefa6c9459ae0467613343a753abc61294",
+      "originalSha256": "f2fdc2d25637ca12ecba3935664b72d50b82bcb8a261f7be58bfb9ddeca21af1"
+    },
+    {
+      "id": "red-crossbill",
+      "name": "イスカ",
+      "scientific": "Loxia curvirostra",
+      "family": "アトリ科",
+      "picture": "birds-omochi/red-crossbill.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/red-crossbill-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "6600cf2b935ff926fe1012316662693bb4bd830d66ebe1581bc32553d3176a32",
+      "originalSha256": "518dee444f7c4b16c6d89f26d238d63abcdbb2a191457e95b2e3d31890a515d7"
+    },
+    {
+      "id": "evening-grosbeak",
+      "name": "キビタイシメ",
+      "scientific": "Hesperiphona vespertina",
+      "family": "アトリ科",
+      "picture": "birds-omochi/evening-grosbeak.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/evening-grosbeak-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "a77d3e3ba6cd39f8af7fe2b7ced5e3e8da92343e19159ea1aa5bbb015cb4c15d",
+      "originalSha256": "0116f05c91e360458c430de0a4d9da7fa9641d635cc505b589c1178f6665bac5"
+    },
+    {
+      "id": "eurasian-siskin",
+      "name": "マヒワ",
+      "scientific": "Spinus spinus",
+      "family": "アトリ科",
+      "picture": "birds-omochi/eurasian-siskin.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/eurasian-siskin-female.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "3db5f8f9aa26716dc4d61f7e28d3de63a68137c07b75006253af12392c0355a3",
+      "originalSha256": "91636ac6e8514be0ef3bf9c218d7b754e6212c062bfb5edfb3a93c0ab11c8f49"
+    },
+    {
+      "id": "pine-grosbeak",
+      "name": "ギンザンマシコ",
+      "scientific": "Pinicola enucleator",
+      "family": "アトリ科",
+      "picture": "birds-omochi/pine-grosbeak.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/pine-grosbeak-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "6cbc27290814a5d6bfc3e7166135a681b59cf60b49aa549e1c6fc993466d11b3",
+      "originalSha256": "325de9f3cff1aead6bf5be16e4d16c7c9e83a350536aa43f855d3de2652d4549"
+    },
+    {
+      "id": "common-redpoll",
+      "name": "ベニヒワ",
+      "scientific": "Acanthis flammea",
+      "family": "アトリ科",
+      "picture": "birds-omochi/common-redpoll.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/common-redpoll-female.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "6a3009e16dcb970e64f1b0e3c4388a9c02ff95a0bf7890366abc05731e907323",
+      "originalSha256": "246db361a8c6515a4641a47d5c406931ae48d278f7454ea657e9e127900c9648"
+    },
+    {
+      "id": "oriental-greenfinch",
+      "name": "カワラヒワ",
+      "scientific": "Chloris sinica",
+      "family": "アトリ科",
+      "picture": "birds-omochi/oriental-greenfinch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/oriental-greenfinch-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "72bf5a615e685f3de60ff6ff156ec4e77079f2bdb0e668d243470203c85b078b",
+      "originalSha256": "fe8db2d818e41aed999f90992f05b0bcfd73e3c12da771072350f0245f2d5f52"
+    },
+    {
+      "id": "society-finch",
+      "name": "ジュウシマツ",
+      "scientific": "Lonchura striata domestic form",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/society-finch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/society-finch-pied.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "4d125ce300bcead83e506adc2e9a10413e9c2b0eafc62acf16c2e15e643fa5ee",
+      "originalSha256": "90ca3e4f96b8ffdb541dd17c6ab19fdf093a9d3c95ee25a15db803cda3586eda"
+    },
+    {
+      "id": "eurasian-bullfinch",
+      "name": "ウソ",
+      "scientific": "Pyrrhula pyrrhula",
+      "family": "アトリ科",
+      "picture": "birds-omochi/eurasian-bullfinch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/eurasian-bullfinch-european-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "a77de3647fe97d932967ef5ef49244bcee34fb902aae3104b01a68ccc4617e75",
+      "originalSha256": "1d63ed544a1a40421bca7f8e946c98d557ecb77560d411ac1beae4974c10bb19"
+    },
+    {
+      "id": "chestnut-munia",
+      "name": "キンパラ",
+      "scientific": "Lonchura atricapilla",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/chestnut-munia.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/chestnut-munia-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "49c9a42d0d3b075152831e5d7b292dafb65eb56ef69e7b6686e482d28bf30586",
+      "originalSha256": "273cfd1a734e0f2b6f2a958810d699dc1f6361196280da2d0e3f5295dc90c373"
+    },
+    {
+      "id": "tricolored-munia",
+      "name": "ギンパラ",
+      "scientific": "Lonchura malacca",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/tricolored-munia.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/tricolored-munia-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "03d2ba4ce3d77a1aa9ea4b06efdd1cc70444428c1f71462181ae89cc7c935182",
+      "originalSha256": "841b74ff770986f8a29b650d58b5b48e4c6f3887d749d317003245834d852b1b"
+    },
+    {
+      "id": "scaly-breasted-munia",
+      "name": "シマキンパラ",
+      "scientific": "Lonchura punctulata",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/scaly-breasted-munia.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/scaly-breasted-munia-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "2c8a0b5fa27d2d856b60e5fdd85a386fd6d9910bcea858df354159681648c0ee",
+      "originalSha256": "b03c1bab7552855636f89af45f255853abee386e945c8f7715f08de5d7dc1c98"
+    },
+    {
+      "id": "black-rumped-waxbill",
+      "name": "カエデチョウ",
+      "scientific": "Estrilda troglodytes",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/black-rumped-waxbill.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/black-rumped-waxbill-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "74443fe483b193caf0c024afa1b4ecb0198360f306464669dc0f437d9afc1c7f",
+      "originalSha256": "64ea0a84adc1296d81efb59742c9591b8cf8700f15ced46c40c65390c51dd8ae"
+    },
+    {
+      "id": "pin-tailed-whydah",
+      "name": "テンニンチョウ",
+      "scientific": "Vidua macroura",
+      "family": "テンニンチョウ科",
+      "picture": "birds-omochi/pin-tailed-whydah.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/pin-tailed-whydah-breeding-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "3496bb73cf36ddb48d98febd80515267890d26c5c44525832b5a8a9d6b539f25",
+      "originalSha256": "50480222629b796660c67461fdfbed5a137714481fb83291c65d923aad27ac08"
+    },
+    {
+      "id": "hawfinch",
+      "name": "シメ",
+      "scientific": "Coccothraustes coccothraustes",
+      "family": "アトリ科",
+      "picture": "birds-omochi/hawfinch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/hawfinch-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "16337d45b56fe86ea63f53eb5f961dde709cc13ed62d9d0272443cb2435db63a",
+      "originalSha256": "3ca1c8cd1e11e0e0dc814d4df6f7ee77bd0ba263b7aa19fc739c3ff6ffcd1b21"
+    },
+    {
+      "id": "japanese-grosbeak",
+      "name": "イカル",
+      "scientific": "Eophona personata",
+      "family": "アトリ科",
+      "picture": "birds-omochi/japanese-grosbeak.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/japanese-grosbeak-adult.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "ca2c153a425070bc04503da7f851c6f8367930f66795a5b57a4dd3848fca6c1a",
+      "originalSha256": "38716c763568272f5f66ac9ad996b48157c93a82ef8dc307b6c6f02b8727fd02"
+    },
+    {
+      "id": "brambling",
+      "name": "アトリ",
+      "scientific": "Fringilla montifringilla",
+      "family": "アトリ科",
+      "picture": "birds-omochi/brambling.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/brambling-male-winter-spring.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "50de7a01ce6b60916085a752083cc7ea45d807728ea3c2755c3783d33bf116cd",
+      "originalSha256": "3f7d97cea93785de6b52b20a7d68e313404083634219b75914c3dbd7cf5c2a7e"
+    },
+    {
+      "id": "red-siskin",
+      "name": "ショウジョウヒワ",
+      "scientific": "Spinus cucullatus",
+      "family": "アトリ科",
+      "picture": "birds-omochi/red-siskin.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/red-siskin-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "c07f3a410b55350daa9d019f77634573b232aca6546322496d4c2dd9de4df51a",
+      "originalSha256": "0b4ce37ee0553a1650a624e4ca526a08e9bf7f2e74bc23d0d817c9c758ed08cf"
+    },
+    {
+      "id": "chinese-grosbeak",
+      "name": "コイカル",
+      "scientific": "Eophona migratoria",
+      "family": "アトリ科",
+      "picture": "birds-omochi/chinese-grosbeak.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/chinese-grosbeak-female.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "fef7a1b681fcd477420f908b98ea0a401e4d1084f06ba10b608505ea92cc2fc6",
+      "originalSha256": "fa8c7b98d3dbd1665ce109364bc6358642d7512722f96f7b5b6c4e791524113d"
+    },
+    {
+      "id": "long-tailed-paradise-whydah",
+      "name": "ホウオウジャク",
+      "scientific": "Vidua paradisaea",
+      "family": "テンニンチョウ科",
+      "picture": "birds-omochi/long-tailed-paradise-whydah.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/paradise-whydah-breeding-male.png",
+      "originalSize": [
+        1261,
+        1247
+      ],
+      "sha256": "55678dea09a4b794693a52c17d2c8fb0125e5a6985b5447ad0deb64715553911",
+      "originalSha256": "87546256b27f6ce30c5927b352e4b4ee93fd13de78aa8b1f167e08c55bbb4eea"
+    },
+    {
+      "id": "white-winged-crossbill",
+      "name": "ナキイスカ",
+      "scientific": "Loxia leucoptera",
+      "family": "アトリ科",
+      "picture": "birds-omochi/white-winged-crossbill.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/white-winged-crossbill-female.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "8a54ed7c17c292f89adc0c02d59ac9c339609907655930e97e93426b2fcd0841",
+      "originalSha256": "10b61bce4a9839c34c63adb97fc32a57f10bcdeaa381a996b4b8711165fe8d90"
+    },
+    {
+      "id": "eurasian-tree-sparrow",
+      "name": "スズメ",
+      "scientific": "Passer montanus",
+      "family": "スズメ科",
+      "picture": "birds-omochi/eurasian-tree-sparrow.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/eurasian-tree-sparrow-original.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "05dcd9b399792471c0f9f7345af268d4a562a30dab90f36df2b64afdcd2853e1",
+      "originalSha256": "b07c717dce96a8fd5b907d3d4eb4bf7808634395f282afbd5b67efd429536867"
+    },
+    {
+      "id": "long-tailed-rosefinch",
+      "name": "ベニマシコ",
+      "scientific": "Carpodacus sibiricus",
+      "family": "アトリ科",
+      "picture": "birds-omochi/long-tailed-rosefinch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/long-tailed-rosefinch-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "dad817d48922a8966d0271ffebf23ef3c02b8c1f9cdeb769d61197f623308364",
+      "originalSha256": "32cb1a18f3b7c52cf5faf51bab248f15aae5a2f0e96424ed9028568e08ad7d2b"
+    },
+    {
+      "id": "pallass-rosefinch",
+      "name": "オオマシコ",
+      "scientific": "Carpodacus roseus",
+      "family": "アトリ科",
+      "picture": "birds-omochi/pallass-rosefinch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/pallass-rosefinch-male.png",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "49fc7354bfa36872af8a18b58411660bdfbf37c91a29a15d6d97cd4766a1da98",
+      "originalSha256": "2fef8563c5ba364648d6938cda747b03cb92f8f11ee4b0bd982db0a4ee1bff0b"
+    },
+    {
+      "id": "red-throated-parrotfinch",
+      "name": "ヒノマルチョウ",
+      "scientific": "Erythrura psittacea",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/red-throated-parrotfinch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/red-throated-parrotfinch-adult.webp",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "f3b201ae4d38164de526664aa47e6229bcb60e7ea7a95b9bdb9035a97e083cc4",
+      "originalSha256": "f2a82b8e1accb38b90e6a9132e5b5ff8cb591a768320d993897edcf42e4c3f05"
+    },
+    {
+      "id": "masked-finch",
+      "name": "マスクフィンチ",
+      "scientific": "Poephila personata",
+      "family": "カエデチョウ科",
+      "picture": "birds-omochi/masked-finch.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/masked-finch-adult.webp",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "40037203d899cf1dbce141de009847d0b49403f839355bde3c9324091e9afeb4",
+      "originalSha256": "f8f05d2b5f818cf2215a204c49c051fbc1e9be3011f0247d018544b863af10bc"
+    },
+    {
+      "id": "hooded-siskin",
+      "name": "ズグロヒワ",
+      "scientific": "Spinus magellanicus",
+      "family": "アトリ科",
+      "picture": "birds-omochi/hooded-siskin.webp",
+      "artUrl": "https://djnaoyaman.github.io/buncho-ureshi/game-art/finches/hooded-siskin-male.webp",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "sha256": "b966e4e40be4cdceced2fb3f1733a7c4b67da8d8a90e6efb18758a1487fce365",
+      "originalSha256": "4b082e15cdf0452ef9c1e6a99b2e9947351bce5270366911e553052d7801b95d"
+    }
+  ]
+}
