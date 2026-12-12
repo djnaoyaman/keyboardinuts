@@ -101,33 +101,64 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.10'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.12'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
 const {prefectures}=await src('src/data/prefectures.mjs');
 const {fish}=await src('src/data/first-fish.mjs');
 const {glossaryCandidate}=await src('src/data/glossary.mjs');
-const {drawKanji50}=await src('src/data/kanji-draw.mjs');
+const {drawKanji50,kanjiQuota}=await src('src/data/kanji-draw.mjs');
+const {kanjiBank}=await src('src/data/kanji-bank.mjs');
+const {officialSchoolGrades,schoolKanjiPool,schoolScopeText,schoolQuestionContext,SCHOOL_KANJI_COUNT}=await src('src/data/kanji-school.mjs');
+assert.equal(SCHOOL_KANJI_COUNT,642);
+assert.deepEqual(officialSchoolGrades.map(g=>g.length),[80,160,200,202]);
+const schoolBank=schoolKanjiPool();
+for(let grade=1;grade<=4;grade++){
+ assert.deepEqual(new Set(schoolBank.filter(q=>q.grade===grade).map(q=>q.target)),new Set(officialSchoolGrades[grade-1]));
+}
+assert(schoolScopeText('埼玉と長崎'));
+assert(!schoolScopeText('雨が降る'));
+assert(kanjiBank.find(q=>q.id==='kanji-96e8').context.includes('降'));
+assert.equal(schoolQuestionContext(kanjiBank.find(q=>q.id==='kanji-96e8')),'雨の日に、頭の上に広げるもの。');
+assert.throws(()=>schoolKanjiPool([{...kanjiBank[0],display:'一億円を貯める'},...kanjiBank.slice(1)]),RangeError);
+assert.throws(()=>schoolKanjiPool(kanjiBank.slice(0,641)),RangeError);
+const kanjiReachable=new Set();
+const quota=(jobs)=>kanjiQuota.map(([g,l,d,n])=>jobs.filter(q=>q.grade===g&&q.lengthBand===l&&q.difficulty===d).length);
+for(let i=0;i<360;i++){
+ const pick=drawKanji50(schoolBank,random);
+ assert.equal(pick.length,50);
+ assert.equal(new Set(pick.map(q=>q.id)).size,50);
+ assert.deepEqual(quota(pick),kanjiQuota.map(q=>q[3]));
+ for(const q of pick)kanjiReachable.add(q.id);
+}
+assert.equal(kanjiReachable.size,642);
+const fiftyA=buildQuizDeck({course:'kanji',pool:kanjiBank,random});
+const fiftyB=buildQuizDeck({course:'kanji',pool:kanjiBank,random});
+assert.notDeepEqual(fiftyA.map(x=>x.question.id),fiftyB.map(x=>x.question.id));
+assert.deepEqual(quota(fiftyA.map(x=>x.question)),kanjiQuota.map(q=>q[3]));
+console.log('Kanji: 642 official grade targets, complete seeded reachability, grade-balanced random 50 with no repeats, hints in scope.');
 const {createMathRound,MATH_UNITS,gradeMath}=await src('src/data/math.mjs');
 const {kanaDisplay}=await src('src/core/model.mjs');
 const {flagsPool,FLAGS_ID,FLAGS_COUNT,FLAGS_SCOPE,flagFromId}=await src('src/data/flags.mjs');
-const qp={flagpic:flagsPool,pref:prefectures,math:createMathRound(MATH_UNITS.map(u=>u.id)).questions,kanji:drawKanji50(),fish,bug:glossaryCandidate.filter(x=>x.course==='bug'),bird:glossaryCandidate.filter(x=>x.course==='bird'),plant:glossaryCandidate.filter(x=>x.course==='plant'),birdpic:birdPicturePool,sharkpic:sharkPicturePool};
+const qp={flagpic:flagsPool,pref:prefectures,math:createMathRound(MATH_UNITS.map(u=>u.id)).questions,kanji:kanjiBank,fish,bug:glossaryCandidate.filter(x=>x.course==='bug'),bird:glossaryCandidate.filter(x=>x.course==='bird'),plant:glossaryCandidate.filter(x=>x.course==='plant'),birdpic:birdPicturePool,sharkpic:sharkPicturePool};
 for(const [course,pool] of Object.entries(qp)){
  const picked=new Set();
  for(let i=0;i<100;i++){
   const deck=buildQuizDeck({course,pool,scriptFn:v=>kanaDisplay(v,i%2?'katakana':'hiragana'),random});
-  assert.equal(deck.length,10);
-  assert.equal(new Set(deck.map(x=>x.question.id)).size,10);
+  const count=course==='kanji'?50:10;
+  assert.equal(deck.length,count);
+  assert.equal(new Set(deck.map(x=>x.question.id)).size,count);
   assert.deepEqual(new Set(remixQuiz(deck.slice(0,2),random).map(x=>x.question.id)),new Set(deck.slice(0,2).map(x=>x.question.id)));
   for(const {question:q,choices,correctLabel} of deck){
+   if(course==='kanji')assert(choices.every(x=>schoolScopeText(x.label))&&schoolScopeText(q.display)&&schoolScopeText(q.context));
    picked.add(q.id);assert.equal(choices.length,4);assert.equal(new Set(choices.map(x=>x.label)).size,4);assert.equal(new Set(choices.map(x=>x.id)).size,4);
    assert.deepEqual(choices.filter(x=>x.correct).map(x=>x.label),[correctLabel]);
    if(course!=='math')assert.deepEqual(choices.filter(x=>x.correct).map(x=>x.id),[q.id]);
    else assert(choices.every(x=>gradeMath(q,{format:q.canonical.format,values:x.values}).ok===x.correct));
   }
  }
- assert.equal(picked.size,pool.length,course);
+ if(course!=='kanji')assert.equal(picked.size,pool.length,course);
 }
 assert.equal(buildQuizDeck({course:'sharkpic',pool:sharkMediumPool,random}).length,10);
 console.log('All ten quiz courses, complete source pool coverage, distinct questions and choices, correct options and review subsets checked.');

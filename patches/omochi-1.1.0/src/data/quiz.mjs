@@ -1,4 +1,6 @@
 import {mathQuizOptions,mathQuizAnswerLabel} from './math-quiz.mjs';
+import {drawKanji50} from './kanji-draw.mjs';
+import {schoolKanjiPool} from './kanji-school.mjs';
 export const QUIZ_LIMIT=10;
 function draw(values,count,random){
  const list=[...values];
@@ -23,9 +25,12 @@ function namedChoices(q,pool,course,scriptFn,random){
  return draw([{id:q.id,label,correct:true},...distractors],4,random);
 }
 export function buildQuizDeck({course,pool,scriptFn=x=>x,random=Math.random}){
- if(pool.length<4)return [];
- return draw(pool,Math.min(pool.length,QUIZ_LIMIT),random).map(q=>{
-  const choices=course==='math'?mathQuizOptions(q,random):namedChoices(q,pool,course,scriptFn,random);
+ if(pool.length<4&&course!=='kanji')return [];
+ const questions=course==='kanji'?drawKanji50(schoolKanjiPool(pool),random):draw(pool,Math.min(pool.length,QUIZ_LIMIT),random);
+ // Kanji uses the same balanced, random 50-question round as typing, never a second sample of ten.
+ const distractorPool=course==='kanji'?questions:pool;
+ return questions.map(q=>{
+  const choices=course==='math'?mathQuizOptions(q,random):namedChoices(q,distractorPool,course,scriptFn,random);
   return {question:q,choices,correctLabel:course==='math'?mathQuizAnswerLabel(q):quizLabel(q,course,scriptFn)};
  });
 }

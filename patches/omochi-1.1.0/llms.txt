@@ -6,7 +6,7 @@
 
 - [都道府県](https://djnaoyaman.github.io/keyboardinuts/courses/prefectures/): 都道府県の輪郭を見て名前を答えるコース。47都道府県を、タイピングと4択クイズで練習できます。
 - [計算](https://djnaoyaman.github.io/keyboardinuts/courses/math/): 小学校で習う計算を単元ごとに選ぶコース。数字の入力や4択クイズで練習できます。
-- [漢字の読み](https://djnaoyaman.github.io/keyboardinuts/courses/kanji/): 小学校1〜4年の漢字を使ったことばの読みを50問。タイピングや4択クイズで挑戦できます。
+- [漢字の読み](https://djnaoyaman.github.io/keyboardinuts/courses/kanji/): 小学校1〜4年で習う642字から、毎回ランダムに50問。タイピングでも4択クイズでも、ことばの読みを学べます。
 - [魚](https://djnaoyaman.github.io/keyboardinuts/courses/fish/): 魚の名前の漢字から読みを答えるコース。タイピングや4択クイズで魚の名前を覚えよう。
 - [虫](https://djnaoyaman.github.io/keyboardinuts/courses/insects/): 虫の名前を漢字から読み解くコース。タイピングと4択クイズで挑戦できます。
 - [鳥](https://djnaoyaman.github.io/keyboardinuts/courses/birds/): 鳥の名前の漢字を見て読みを答えるコース。タイピングと4択クイズで、鳥の名前を覚えられます。

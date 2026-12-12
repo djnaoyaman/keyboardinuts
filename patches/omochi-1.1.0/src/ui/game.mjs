@@ -1,5 +1,5 @@
 import {flagsPool,flagFromId,FLAGS_ID,FLAGS_COUNT} from '../data/flags.mjs?v=1.2.7';
-import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.7';
+import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.12';
 import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs?v=1.2.6';
 import {store} from '../storage/store.mjs?v=1.2.7';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
@@ -8,6 +8,8 @@ import {MATH_UNITS,DEFAULT_MATH_UNITS,MATH_FORMATS,createMathRound,gradeMath} fr
 import {glossaryCandidate} from '../data/glossary.mjs';
 import {prefectures, DATA_VERSION as PREF_VERSION} from '../data/prefectures.mjs';
 import {drawKanji50} from '../data/kanji-draw.mjs';
+import {kanjiBank} from '../data/kanji-bank.mjs';
+import {schoolKanjiPool,schoolQuestionContext} from '../data/kanji-school.mjs';
 import {fish,DATA_VERSION} from '../data/first-fish.mjs';
 import {score10,showScore,kanaDisplay,checkReading,draw,rankList,recordKey,ticketTarget,RULE_VERSION} from '../core/model.mjs?v=1.0.1';
 import {erase,romanPush,romanPreview,kanaPush,finalize} from '../input/reading.mjs?v=1.0.0';
@@ -19,7 +21,7 @@ const allFacilities=[
 ];
 const available=new Set(['pref','math','kanji','fish','bug','bird','plant',FLAGS_ID,...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[]),...(sharkPicturePool.length>=SHARK_PICTURE_COUNT?[SHARK_PICTURE_ID]:[])]);
 const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',sharkpic:'fish',soon3:'soon'};
-const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}項目。毎回10問、絵を見て名前を打とう。`,flagpic:'世界の国旗 はじめの30。旗を見て国の名前を答えよう。',sharkpic:'海のサメを、模様や頭、ひれの形から見分けよう。初級・中級・上級の各10種。絵を見て名前を打とう。'};
+const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'小学1〜4年で習う642字から、毎回ランダムに50問。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}項目。毎回10問、絵を見て名前を打とう。`,flagpic:'世界の国旗 はじめの30。旗を見て国の名前を答えよう。',sharkpic:'海のサメを、模様や頭、ひれの形から見分けよう。初級・中級・上級の各10種。絵を見て名前を打とう。'};
 const miniIsland=(i,n)=>{const theta=i/n*2*Math.PI-Math.PI/2;return `<div class="mini-island" aria-hidden="true"><img src="assets/island-terrain.webp" alt=""><span style="left:${50+34*Math.cos(theta)}%;top:${50+30*Math.sin(theta)}%"></span></div>`;};
 const courseName=id=>allFacilities.find(x=>x[0]===id)?.[1]||id;
 const poolFor=id=>id==='pref'?prefectures.map(q=>({...q,scope:'jp-47',dataVersion:PREF_VERSION})):id==='fish'?fish:id===BIRD_PICTURE_ID?birdPicturePool:id===FLAGS_ID?flagsPool:id===SHARK_PICTURE_ID?sharkPicturePool:glossaryCandidate.filter(q=>q.course===id);
@@ -108,7 +110,7 @@ function prep(){
  ready=apple();
  let curr=allFacilities.find(x=>x[0]===selected);
  if(selected==='math'){setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">計算・20もん</span><h1>どの計算であそぶ？</h1>${mathUnitPanel()}${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('quiz-start','4択クイズ','quiz-entry')}${button('home','島へ')}</div></div>`);focusAct('start');return;}
- setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}項目の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:selected===FLAGS_ID?'世界の国旗 はじめの30。六つの地域の30か国から、毎回ちがう10問。国名を打つか、4択で選んで覚えよう。':sharkCourse()?'図鑑風の絵を見て、サメの名前を打とう。えらんだレベルから10種がランダムな順で1回ずつ登場します。「おためし3問」は初級から。':'読みを打って、Enterで答えよう。'}</p>
+ setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'小学1〜4年で習う642字から、タイピングも4択も毎回ランダムに50問。言葉ぜんぶの読みを答えよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}項目の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:selected===FLAGS_ID?'世界の国旗 はじめの30。六つの地域の30か国から、毎回ちがう10問。国名を打つか、4択で選んで覚えよう。':sharkCourse()?'図鑑風の絵を見て、サメの名前を打とう。えらんだレベルから10種がランダムな順で1回ずつ登場します。「おためし3問」は初級から。':'読みを打って、Enterで答えよう。'}</p>
  ${sharkCourse()?sharkLevelPanel():''}<div class="settings-grid"><fieldset><legend>キーボード</legend><label><input type="radio" name="input" value="roma" ${settings.input==='roma'?'checked':''}> ローマ字</label><label><input type="radio" name="input" value="jis" ${settings.input==='jis'?'checked':''}> JISかな</label></fieldset><fieldset><legend>表示する文字</legend><label><input type="radio" name="script" value="hiragana" ${settings.script==='hiragana'?'checked':''}> ひらがな</label><label><input type="radio" name="script" value="katakana" ${settings.script==='katakana'?'checked':''}> カタカナ</label></fieldset></div>
  <label for="try">ためし打ち</label><input id="try" readonly class="answer" autocomplete="off" placeholder="ここでためそう"><p id="test-msg" class="prompt">${baseTryHelp}${settings.input==='roma'?' '+romanHelp:''}</p>
   ${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice',sharkCourse()?'10問をれんしゅう':'れんしゅう')}${sharkCourse()?button('shark-quick','おためし3問'):''}${button('quiz-start','4択クイズ','quiz-entry')}${button('home','島へ')}</div></div>`);focusAct('start');
@@ -118,7 +120,7 @@ function runQuiz(again=null){
  try{
   if(again)quiz={course:quiz.course,scope:quiz.scope,deck:remixQuiz(again),index:0,answers:[],chosen:null};
   else {
-   const pool=selected==='math'?createMathRound([...mathUnitSet]).questions:selected==='kanji'?drawKanji50():sharkCourse()?sharkLevel.pool:poolFor(selected);
+   const pool=selected==='math'?createMathRound([...mathUnitSet]).questions:selected==='kanji'?kanjiBank:sharkCourse()?sharkLevel.pool:poolFor(selected);
    const deck=buildQuizDeck({course:selected,pool,scriptFn:x=>kanaDisplay(x,settings.script)});
    if(!deck.length)throw Error('4択にできる問題が足りません。');
    quiz={course:selected,scope:sharkCourse()?sharkLevel.scope:null,deck,index:0,answers:[],chosen:null};
@@ -136,7 +138,7 @@ function showQuiz(){
   const status=!answered?'':x.correct?' is-correct':i===quiz.chosen?' is-missed':'';
   return `<button type="button" class="btn quiz-choice${status}" data-act="quiz-choice-${i}" ${answered?'disabled':''}><span class="quiz-number" aria-hidden="true">${i+1}</span><span>${safe(x.label)}</span>${answered&&x.correct?'<span class="quiz-mark">正解</span>':answered&&i===quiz.chosen?'<span class="quiz-mark">えらんだ答え</span>':''}</button>`;
  }).join('');
- const explanation=q.explanation||q.region&&('地方：'+q.region)||q.context||'';
+ const explanation=q.explanation||q.region&&('地方：'+q.region)||schoolQuestionContext(q)||'';
  const verdict=answered?`<div id="quiz-feedback" class="quiz-feedback${chosen.correct?' correct':' missed'}" role="status"><strong>${chosen.correct?'せいかい！':'正解は '+safe(item.correctLabel)+' です。'}</strong>${chosen.correct?'<span>答え：'+safe(item.correctLabel)+'</span>':''}${explanation?'<p>'+safe(explanation)+'</p>':''}${q.course===FLAGS_ID?flagMiniMap(q):''}</div>`:'<p class="small quiz-keys">クリック、または数字の 1〜4 でえらべます。</p>';
  setMarkup('quiz',top(true)+`<section class="shell card quiz-shell" aria-labelledby="quiz-title"><div class="quiz-top"><span class="tag">4択クイズ · ${safe(quizTopic())}</span><span>${n} / ${total} もん</span></div>
  <progress class="progress" aria-label="クイズの進みぐあい" value="${quiz.index+Number(answered)}" max="${total}"></progress><h1 id="quiz-title" tabindex="-1">${prompt}</h1>${visual}
@@ -170,7 +172,7 @@ function showPlay(){
  setMarkup('play',top(true)+`<section class="game-shell card" aria-labelledby="game-prompt"><div class="game-top"><div><span class="tag ${play.mode==='practice'?'practice':''}">${play.mode==='practice'?'れんしゅう':'きろくに挑戦'}</span><p>${playCourseName(play)} · ${play.input==='number'?'数字':play.input==='jis'?'JISかな':'ローマ字'}</p></div><div><p>${play.index+1} / ${play.questions.length} もん</p><p class="counter"><span id="running">${(elapsed()/1000).toFixed(2)}</span> 秒</p></div>${miniIsland(play.index,play.questions.length)}</div>
  <progress aria-label="島を一周するまで" class="progress" value="${play.index}" max="${play.questions.length}"></progress>
  <h1 id="game-prompt" class="problem">${q.picture?`<figure class="bird-picture${q.course===FLAGS_ID?' flag-picture':''}"><img alt="${safe(q.alt)}" src="assets/${safe(q.picture)}"><figcaption>${picPrompt(q)}</figcaption></figure>`:q.shape?`<img alt="${safe(q.alt)}" src="assets/${safe(q.shape)}">`:safe(q.display)}</h1>
- ${play.input!=='number'?'<p class="question-context"'+(q.context?'':' aria-hidden="true"')+'>'+(q.context?safe(q.context):'&nbsp;')+'</p>':''}
+ ${play.input!=='number'?'<p class="question-context"'+(schoolQuestionContext(q)?'':' aria-hidden="true"')+'>'+(schoolQuestionContext(q)?safe(schoolQuestionContext(q)):'&nbsp;')+'</p>':''}
  ${play.input==='number'?mathFields(q):`<div class="answer-wrap"><label class="sr-only" for="typed">${q.picture?pictureCreature(q)+'の名前':'漢字の読み'}</label><input readonly class="answer" id="typed" autocomplete="off" placeholder="${q.picture?'ここに'+pictureCreature(q)+'の名前を打つ':'ここに読みを打つ'}" aria-describedby="feedback" aria-keyshortcuts="Enter Escape"><p id="feedback" class="prompt" role="status">${notice?safe(notice):'Enterで答える · Escで止める'}</p></div>`}
  <div class="controls">${button('submit','答える','primary')}${button('hint','ヒント')}${button('pause','一時停止')}</div>${previousExplanation?'<details class="prev-explanation"><summary>前の問題の解説</summary><p>'+safe(previousExplanation)+'</p>'+flagMiniMap(previousFlag)+'</details>':''}</section>`);
  outputAnswer(); (output()||main.querySelector('[data-number]'))?.focus({preventScroll:true});
@@ -204,7 +206,7 @@ async function start(mode,saved=null,quick=false){
    let q,scope,frameVersion=RULE_VERSION,frameData=DATA_VERSION;
    if(selected==='math'){
     const x=createMathRound([...mathUnitSet]);q=x.questions;scope=x.rankKey;frameVersion=x.rulesVersion;frameData='math-generators-v1';
-   } else {const short=quick&&sharkCourse();const pool=short?sharkStarterPool:sharkCourse()?sharkLevel.pool:poolFor(selected);q=selected==='kanji'?drawKanji50():draw(pool,short?sharkStarterPool.length:allFacilities.find(x=>x[0]===selected)[2]);scope=q[0].scope;frameData=q[0].dataVersion;}
+   } else {const short=quick&&sharkCourse();const pool=short?sharkStarterPool:sharkCourse()?sharkLevel.pool:poolFor(selected);q=selected==='kanji'?drawKanji50(schoolKanjiPool()):draw(pool,short?sharkStarterPool.length:allFacilities.find(x=>x[0]===selected)[2]);scope=q[0].scope;frameData=q[0].dataVersion;}
    play={id:crypto.randomUUID(),course:selected,scope,difficulty:'standard',input:selected==='math'?'number':settings.input,script:settings.script,ruleVersion:frameVersion,dataVersion:frameData,mode,questions:q,index:0,prior:0,errors:0,wrongQuestions:[],usedHint:false,practiceReason:mode==='practice'?'practice':undefined};
   }catch(e){let msg=document.querySelector('#test-msg');if(msg)msg.textContent=mathUnitSet.size===0&&selected==='math'?'計算の種類を一つ以上えらぼう。':'使用できる問題が足りません。';return;}
  }
@@ -357,7 +359,7 @@ main.addEventListener('click',async e=>{
  else if(t==='submit')submit();
  else if(t==='pause')pause('この回は練習としてつづけられます。');
  else if(t==='go-on'){markPractice('pause');play.segment=performance.now();play.lastM=play.segment;play.lastW=Date.now();notice='';showPlay();beginLoop();}
- else if(t==='hint'){if(!originActive()||discontinuity())return;markPractice('hint');play.usedHint=true;let q=play.questions[play.index];notice=play.input==='number'?'答えのめやす：'+q.canonical.values.join(' ／ '):'ヒント：'+(q.region||q.context||q.explanation||'')+'　読み：'+kanaDisplay(q.answer,settings.script);showPlay();database.saveActive(checkpoint()).catch(()=>{});}
+ else if(t==='hint'){if(!originActive()||discontinuity())return;markPractice('hint');play.usedHint=true;let q=play.questions[play.index];notice=play.input==='number'?'答えのめやす：'+q.canonical.values.join(' ／ '):'ヒント：'+(q.region||schoolQuestionContext(q)||q.explanation||'')+'　読み：'+kanaDisplay(q.answer,settings.script);showPlay();database.saveActive(checkpoint()).catch(()=>{});}
  else if(t==='retry-save')saveResult();
  else if(t==='export-result')dl(database.exportRecovery(temporaryResult,snapshot.profileId),'keyboardinuts-pending-result.json');
  else if(t==='tickets')await tickets();
