@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.7'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.9'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -234,3 +234,34 @@ assert(ogp.includes('id="keyboard-device-notice"')&&ogp.includes('パソコン�
 assert(ogp.indexOf('id="keyboard-device-notice"')<ogp.indexOf('<main'));
 assert(ogp.includes('src/ui/device-notice.mjs?v=1.2.8'));
 console.log('Keyboard notice: mobile, touch-only tablet and iPad Desktop Mode; no notice on desktop PCs or touch laptops.');
+
+const canonBase='https://djnaoyaman.github.io/keyboardinuts/';
+const courseSlugs=['prefectures','math','kanji','fish','insects','birds','plants','bird-picture','shark-picture','world-flags'];
+const courseIds=['pref','math','kanji','fish','bug','bird','plant','birdpic','sharkpic','flagpic'];
+const manifests=JSON.parse(readFileSync(resolve(root,'manifest.webmanifest'),'utf8'));
+assert.equal(manifests.start_url,'/keyboardinuts/');assert.equal(manifests.scope,'/keyboardinuts/');
+assert.equal(manifests.icons.length,2);
+for(const item of manifests.icons)assert(readFileSync(resolve(root,item.src.replace('/keyboardinuts/',''))).length>1000);
+const titleSet=new Set(),descSet=new Set(),imageSet=new Set(),urls=[canonBase,...courseSlugs.map(s=>canonBase+'courses/'+s+'/')];
+for(const [i,route] of ['index.html',...courseSlugs.map(s=>'courses/'+s+'/index.html')].entries()){
+ const html=readFileSync(resolve(root,route),'utf8');
+ const get=k=>html.match(new RegExp('<meta (?:property|name)="'+k+'" content="([^"]+)">'))?.[1];
+ const title=html.match(/<title>([^<]+)<\/title>/)?.[1], desc=get('description'),img=get('og:image');
+ assert(title&&desc&&img,route);
+ assert.equal(get('og:title'),title);assert.equal(get('og:description'),desc);assert.equal(get('og:url'),urls[i]);assert.equal(get('twitter:image'),img);
+ assert(html.includes('rel="canonical" href="'+urls[i]+'"'));
+ assert.equal(get('robots'),'index,follow,max-image-preview:large');
+ assert.equal(get('og:image:width'),'1200');assert.equal(get('og:image:height'),'630');
+ assert(readFileSync(resolve(root,new URL(img).pathname.replace('/keyboardinuts/',''))).length>15000);
+ const j=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+ assert(j['@graph'].some(m=>m['@id']===canonBase+'#game'));
+ if(i){assert(html.includes('data-course="'+courseIds[i-1]+'"'));assert(j['@graph'].some(m=>m.url===urls[i]));assert(html.includes('<base href="/keyboardinuts/">'));}
+ titleSet.add(title);descSet.add(desc);imageSet.add(img);
+}
+assert.equal(titleSet.size,11);assert.equal(descSet.size,11);assert.equal(imageSet.size,11);
+const map=readFileSync(resolve(root,'sitemap.xml'),'utf8');
+assert.deepEqual([...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),urls);
+assert(readFileSync(resolve(root,'llms.txt'),'utf8').includes(urls.at(-1)));
+assert(readFileSync(resolve(root,'404.html'),'utf8').includes('href="/keyboardinuts/"'));
+assert(readFileSync(resolve(root,'favicon.ico')).length>1000);
+console.log('Launch Pack: 11 unique canonical pages and social cards, JSON-LD, sitemap, icons, manifest, and styled noindex 404.');

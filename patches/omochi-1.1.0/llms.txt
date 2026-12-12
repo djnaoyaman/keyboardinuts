@@ -1,0 +1,16 @@
+# すいのキーボードーナッツ
+
+> ドーナッツ島でタイピングを練習する無料のゲーム。都道府県・計算・漢字から、鳥やサメの絵あて、世界の国旗まで。タイピングはPCで、4択クイズはスマホでも楽しめます。
+
+## コース
+
+- [都道府県](https://djnaoyaman.github.io/keyboardinuts/courses/prefectures/): 都道府県の輪郭を見て名前を答えるコース。47都道府県を、タイピングと4択クイズで練習できます。
+- [計算](https://djnaoyaman.github.io/keyboardinuts/courses/math/): 小学校で習う計算を単元ごとに選ぶコース。数字の入力や4択クイズで練習できます。
+- [漢字の読み](https://djnaoyaman.github.io/keyboardinuts/courses/kanji/): 小学校1〜4年の漢字を使ったことばの読みを50問。タイピングや4択クイズで挑戦できます。
+- [魚](https://djnaoyaman.github.io/keyboardinuts/courses/fish/): 魚の名前の漢字から読みを答えるコース。タイピングや4択クイズで魚の名前を覚えよう。
+- [虫](https://djnaoyaman.github.io/keyboardinuts/courses/insects/): 虫の名前を漢字から読み解くコース。タイピングと4択クイズで挑戦できます。
+- [鳥](https://djnaoyaman.github.io/keyboardinuts/courses/birds/): 鳥の名前の漢字を見て読みを答えるコース。タイピングと4択クイズで、鳥の名前を覚えられます。
+- [植物](https://djnaoyaman.github.io/keyboardinuts/courses/plants/): 花や木の漢字を読むコース。タイピングと4択クイズで植物の名前を覚えよう。
+- [鳥の絵あて](https://djnaoyaman.github.io/keyboardinuts/courses/bird-picture/): 『おもちの文鳥ぐらし』の図鑑の絵を見て、鳥の名前を答えるコース。毎回10問をタイピングや4択で遊べます。
+- [サメの絵あて](https://djnaoyaman.github.io/keyboardinuts/courses/shark-picture/): サメの絵を見て名前を答えるコース。初級・中級・上級それぞれ10種から、タイピングや4択で学べます。
+- [世界の国旗](https://djnaoyaman.github.io/keyboardinuts/courses/world-flags/): 世界の国旗 はじめの30。30か国の国旗から毎回10問。国の名前をタイピングまたは4択で答え、地図で場所を見られます。

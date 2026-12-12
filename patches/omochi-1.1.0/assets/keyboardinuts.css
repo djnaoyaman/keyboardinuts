@@ -168,3 +168,15 @@
 .device-notice strong{display:block;font-size:clamp(.98rem,2.7vw,1.18rem);font-weight:900;line-height:1.35}
 .device-notice p{margin:.12rem 0 0;font-size:clamp(.83rem,2.35vw,.97rem);line-height:1.45}
 .device-notice:not([hidden]) + #main > .title-card{min-height:calc(100svh - 6.2rem)}
+
+/* Public course directory, quietly below the island and preparation screens. */
+.launch-intro{margin-block:2rem}
+.launch-course-footer{width:min(92vw,62rem);margin:.65rem auto 1.15rem;color:#4b2a1a}
+body[data-phase]:not([data-phase="title"]):not([data-phase="home"]):not([data-phase="prep"]) .launch-course-footer{display:none}
+.launch-course-footer details,.launch-error details{padding:.65rem .85rem;background:#fff8e5;border:2px solid #885238;border-radius:.8rem}
+.launch-course-footer summary,.launch-error summary{cursor:pointer;font-weight:850}
+.launch-course-footer nav,.launch-error nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:.65rem 0 .15rem}
+.launch-course-footer a,.launch-error nav a{padding:.34rem 0}
+.launch-error{max-width:46rem;margin-block:1.4rem 2rem}
+.launch-error img{display:block;max-width:100%;height:auto;margin-bottom:1.35rem}
+.launch-error .btn{display:inline-flex;align-items:center;margin:.35rem 0 .6rem;text-decoration:none}

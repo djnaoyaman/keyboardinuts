@@ -62,15 +62,16 @@ const relatedAfter=course=>{
 const flagCredits='<p class="small flag-credits">国旗：<a href="assets/flags/credits.json">Flagpedia.net</a> ／ 地図：<a href="assets/flags/world-land-source.json">Natural Earth</a></p>';
 
 const query=new URLSearchParams(location.search);
-const requestedCourse=query.get('course');
+const directCourse=document.body.dataset.course || query.get('course');
+const requestedCourse=available.has(directCourse)?directCourse:null;
 let sharkLevel=sharkLevels.find(l=>l.id===query.get('level'))??sharkLevels[0];
 const playCourseName=p=>courseName(p.course)+(p.course===SHARK_PICTURE_ID?'・'+(p.scope===SHARK_STARTER_SCOPE?'おためし':sharkLevelFromScope(p.scope)?.label??'初級'):'');
 const sharkLevelPanel=()=>`<fieldset><legend>サメのレベル</legend>${sharkLevels.map(l=>`<label><input type="radio" name="shark-level" value="${l.id}" ${l===sharkLevel?'checked':''}> ${l.label}（10種）</label>`).join('')}</fieldset>`;
 const apple=()=>({kana:'',pending:''});
-let database,snapshot,phase='home',selected=[FLAGS_ID,SHARK_PICTURE_ID].includes(requestedCourse)&&available.has(requestedCourse)?requestedCourse:'fish',play=null,settings={input:'roma',script:'hiragana',reduced:false},ready=apple(),answer=apple(),lastResult=null,temporaryResult=null;
+let database,snapshot,phase='home',selected=requestedCourse??'fish',play=null,settings={input:'roma',script:'hiragana',reduced:false},ready=apple(),answer=apple(),lastResult=null,temporaryResult=null;
 let clockLoop=0,lockedEnter=false,lockedEsc=false,composing=false,notice='',readFailure=null,compositionEat=false,countVersion=0,starting=false,previousExplanation='',previousFlag=null;
 const originActive=()=>phase==='play';const elapsed=()=>Math.max(0,(play?.prior||0)+(originActive()?performance.now()-play.segment:0));
-const setMarkup=(next,body)=>{if(starting&&phase!==next)countVersion++;phase=next;main.innerHTML=body;audioScene(next==='play'?'play':next==='count'?'count':['home','prep','settings','tickets','records'].includes(next)?'island':'silent'); document.body.classList.toggle('reduced',!!settings.reduced);};
+const setMarkup=(next,body)=>{if(starting&&phase!==next)countVersion++;phase=next;document.body.dataset.phase=next;main.innerHTML=body;audioScene(next==='play'?'play':next==='count'?'count':['home','prep','settings','tickets','records'].includes(next)?'island':'silent'); document.body.classList.toggle('reduced',!!settings.reduced);};
 const getAct=n=>main.querySelector('[data-act="'+n+'"]');
 const focusAct=n=>getAct(n)?.focus({preventScroll:true});
 const output=()=>main.querySelector('#typed');
@@ -93,7 +94,7 @@ function ticketMessage(p,right){
  return '今回は、1分に'+showScore(p.score)+'文字。チケットまであと'+showScore(target-p.score)+'文字／分です。次は同じコース・打ち方'+(p.course==='math'?'・計算の種類':'')+'で'+showScore(target)+'文字／分以上をねらおう。';
 }
 function titlePage(){
- setMarkup('title',`<section class="title-card"><img class="title-logo" src="assets/approved-logo.png" alt="すいのキーボードーナッツ"><h1 class="sr-only">すいのキーボードーナッツ</h1><img class="title-island" src="assets/island-terrain.webp" alt="" fetchpriority="high"><div class="title-controls">${button('enter-island','はじめる','primary')}${button('title-settings','音のせってい')}</div></section>`);
+ setMarkup('title',`<section class="title-card"><img class="title-logo" src="assets/approved-logo.png" alt="すいのキーボードーナッツ"><h1 class="sr-only">${requestedCourse?safe(courseName(requestedCourse))+" | ":""}すいのキーボードーナッツ</h1><img class="title-island" src="assets/island-terrain.webp" alt="" fetchpriority="high"><div class="title-controls">${button('enter-island','はじめる','primary')}${button('title-settings','音のせってい')}</div></section>`);
  focusAct('enter-island');
 }
 function home(){
@@ -339,7 +340,7 @@ main.addEventListener('click',async e=>{
  const t=e.target.closest('[data-act]')?.dataset.act;if(!t)return;
  if(!t.startsWith('quiz-choice-')){void allowAudio();sfx('sfx-menu');}
  try{
- if(t==='enter-island'){settings.seenIntro=true;await database.putSettings({seenIntro:true});if(sharkCourse()||selected===FLAGS_ID)prep();else home();}
+ if(t==='enter-island'){settings.seenIntro=true;await database.putSettings({seenIntro:true});if(requestedCourse&&selected===requestedCourse)prep();else home();}
  else if(t==='title-settings'){setting();}
  else if(t==='home'){if(!database){location.reload();return;}snapshot=await database.read();if(!settings.seenIntro)titlePage();else home();}
  else if(t==='cancel'){countVersion++;home();}
@@ -435,5 +436,5 @@ document.addEventListener('keydown',e=>{
 },true);
 document.addEventListener('drop',e=>{if(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number)e.preventDefault();});
 document.addEventListener('paste',e=>{if(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number){e.preventDefault();if(originActive())feedback('答えはキーボードで打ってね。',false);}});
-try{database=await store();snapshot=await database.read();settings=snapshot.settings;mathUnitSet=new Set(settings.mathUnits??DEFAULT_MATH_UNITS);configureAudio(settings);if(settings.seenIntro){if(sharkCourse()||selected===FLAGS_ID)prep();else home();}else titlePage();}
+try{database=await store();snapshot=await database.read();settings=snapshot.settings;mathUnitSet=new Set(settings.mathUnits??DEFAULT_MATH_UNITS);configureAudio(settings);if(settings.seenIntro){if(requestedCourse&&selected===requestedCourse)prep();else home();}else titlePage();}
 catch(e){readFailure=e;pausedError(e.message);}
