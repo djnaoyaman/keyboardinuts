@@ -11,6 +11,7 @@ SRC=Path(sys.argv[1])
 ROOT='https://djnaoyaman.github.io/keyboardinuts/'
 SITE='すいのキーボードーナッツ'
 EDITION='1.2.10'
+STYLE_EDITION='1.2.11'
 THEMES=[
  ('pref','prefectures','都道府県','地図のかたちから47都道府県を覚えよう。','都道府県の輪郭を見て名前を答えるコース。47都道府県を、タイピングと4択クイズで練習できます。','pref-house.webp','#f8d9b3'),
  ('math','math','計算','習った計算から、数字を打って20問。','小学校で習う計算を単元ごとに選ぶコース。数字の入力や4択クイズで練習できます。','math-house.webp','#f9dbb9'),
@@ -47,6 +48,7 @@ cards=[]
 for id,slug,label,short,desc,asset,tint in THEMES:
  cards.append(f'<a data-launch-course="{id}" href="/keyboardinuts/courses/{slug}/">{h(label)}</a>')
 footer='<footer class="launch-course-footer"><details><summary>コース一覧</summary><nav aria-label="全コース">'+' '.join(cards)+'</nav></details><details class="launch-share"><summary>共有・ホーム画面への追加</summary><div class="launch-share-buttons" hidden><button class="btn" type="button" data-share-link hidden>共有する</button><button class="btn" type="button" data-copy-link>リンクをコピー</button></div><p data-share-status role="status"></p><label data-manual-link hidden>コピーするリンク <input readonly aria-label="コピーするリンク"></label><p class="small">また遊ぶときは、PCならブックマークに。iPhone・iPadはSafariの共有メニュー、Androidはブラウザーのメニューから「ホーム画面に追加」を選べます。</p></details></footer>'
+credit='<footer class="launch-mina-credit"><a href="/#project-keyboardinuts">制作：MINAの作品集へ <span aria-hidden="true">↗</span></a></footer>'
 def render(course=None):
  id,slug,label,short,desc,asset,tint=course or ('','',SITE,'見て、読んで、キーボードであそぼう。',HOME,'','')
  canonical=ROOT+'courses/'+slug+'/' if course else ROOT
@@ -60,9 +62,9 @@ def render(course=None):
  +(f'<base href="/keyboardinuts/">' if course else '')+f'<link rel="canonical" href="{canonical}">'+meta('name','description',desc)+meta('name','robots','index,follow,max-image-preview:large')+'\n'
  +'\n'.join(meta('property','og:'+k,v) for k,v in og.items())+'\n'+'\n'.join(meta('name','twitter:'+k,v) for k,v in x.items())+'\n'
  +icon_head()+'<meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; media-src \'self\' blob:; connect-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\'">'+f'<script type="application/ld+json">{graph(course,canonical,desc,image)}</script>\n'
- +f'<link rel="stylesheet" href="assets/keyboardinuts.css?v={EDITION}"></head><body'+(f' data-course="{id}"' if course else '')+'>'
+ +f'<link rel="stylesheet" href="assets/keyboardinuts.css?v={STYLE_EDITION}"></head><body'+(f' data-course="{id}"' if course else '')+'>'
  +f'<a class="skip" href="{('/keyboardinuts/courses/'+slug+'/' if course else '')}#main">本文へ</a>'+notice+f'<main id="main" tabindex="-1"><section class="shell card launch-intro"><h1>{h(label)}</h1><p>{h(desc)}</p><p class="small">タイピングはパソコンのキーボードで。4択クイズはスマホでも遊べます。</p></section></main>'
- +footer+f'<noscript><p class="shell card">ゲームで遊ぶには、ブラウザーの JavaScript を有効にしてください。</p></noscript><script type="module" src="src/ui/device-notice.mjs?v=1.2.8"></script><script type="module" src="src/ui/share-launch.mjs?v=1.2.10"></script><script type="module" src="src/ui/game.mjs?v={EDITION}"></script></body></html>\n')
+ +footer+credit+f'<noscript><p class="shell card">ゲームで遊ぶには、ブラウザーの JavaScript を有効にしてください。</p></noscript><script type="module" src="src/ui/device-notice.mjs?v=1.2.8"></script><script type="module" src="src/ui/share-launch.mjs?v=1.2.10"></script><script type="module" src="src/ui/game.mjs?v={EDITION}"></script></body></html>\n')
 save('index.html',render())
 for row in THEMES: save('courses/'+row[1]+'/index.html',render(row))
 codes=[(label,ROOT+'courses/'+slug+'/',desc) for _,slug,label,_,desc,*_ in THEMES]

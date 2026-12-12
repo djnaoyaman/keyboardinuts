@@ -189,3 +189,8 @@ body[data-phase]:not([data-phase="title"]):not([data-phase="home"]):not([data-ph
 .launch-share [data-share-status]{font-size:.9rem;margin:.55rem 0}
 .launch-share label{font-size:.93rem}
 .launch-share input{display:block;width:min(100%,39rem);margin-top:.2rem;padding:.45rem;border:1px solid #895038;border-radius:.4rem;background:#fffdf4;color:#4b2a1a}
+
+/* Production credit is a quiet exit only after a finished round. */
+.launch-mina-credit{display:none;width:min(92vw,62rem);margin:.3rem auto 1.15rem;padding-bottom:env(safe-area-inset-bottom,0px);text-align:center}
+body[data-phase="result"] .launch-mina-credit,body[data-phase="quiz-result"] .launch-mina-credit{display:block}
+.launch-mina-credit a{display:inline-flex;align-items:center;gap:.35rem;padding:.65rem .55rem;min-height:44px;color:#58321e;font-size:.94rem;text-decoration:underline;text-underline-offset:.22em}
