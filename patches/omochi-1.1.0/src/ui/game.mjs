@@ -1,3 +1,4 @@
+import {GRADES,gradeForRun,bestGrade} from '../core/grade.mjs?v=1.2.15';
 import {flagsPool,flagFromId,FLAGS_ID,FLAGS_COUNT} from '../data/flags.mjs?v=1.2.7';
 import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.12';
 import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs?v=1.2.6';
@@ -95,6 +96,31 @@ function ticketMessage(p,right){
  const target=ticketTarget(p.previous);
  return '今回は、1分に'+showScore(p.score)+'文字。チケットまであと'+showScore(target-p.score)+'文字／分です。次は同じコース・打ち方'+(p.course==='math'?'・計算の種類':'')+'で'+showScore(target)+'文字／分以上をねらおう。';
 }
+function playerGrade(){return bestGrade(snapshot?.runs);}
+const gradeTarget=g=>g?.next?'次は '+g.next.label+'（評価 '+showScore(g.next.minScore)+' から）':'いちばん上の階級！';
+function homeGrade(){
+ const best=playerGrade();
+ return `<p class="player-grade-mini" aria-label="プレイヤーの階級"><span>あなたの階級</span><strong>${best?.label??'未認定'}</strong></p>`;
+}
+function resultGrade(p){
+ const grade=gradeForRun(p);
+ if(!grade)return '';
+ const practice=p.mode!=='normal'||p.usedHint,best=playerGrade(),before=bestGrade(snapshot?.runs,p.id);
+ const promoted=!practice&&before&&grade.step>before.step&&grade.step===best?.step;
+ const first=!practice&&!before&&best;
+ return `<section class="player-grade" aria-label="今回の階級"><div class="grade-seal"><span>${practice?'れんしゅうのめやす':'今回の階級'}</span><strong>${grade.label}</strong></div><div class="grade-copy">
+ ${promoted?'<p class="grade-news">昇級！</p>':first?'<p class="grade-news">はじめての階級！</p>':''}
+ <p>評価 <b>${showScore(grade.points)}</b> <span class="small">（速さ × 一回で正解した割合）</span></p>
+ <p>あなたの最高：<strong>${best?.label??'未認定'}</strong></p>
+ <p class="small">${practice?'れんしゅうでは、最高階級は変わりません。':gradeTarget(best)}</p>
+ </div></section>`;
+}
+function gradeGuide(){
+ const best=playerGrade();
+ return `<section class="player-grade player-grade-status" aria-label="プレイヤーの階級"><div class="grade-seal"><span>あなたの最高階級</span><strong>${best?.label??'未認定'}</strong></div><div class="grade-copy"><p>${best?gradeTarget(best):'「きろくに挑戦」でゴールすると、階級がつきます。'}</p>
+ <details class="grade-guide"><summary>階級の決まり（30級〜初段）</summary><p>1分に入力した文字数に、一回で正解した割合をかけます。たとえば60文字／分で、10問中9問を一回で正解したら、評価は54.0です。</p><p>階級は全31段階。いちど取った最高階級は下がりません。れんしゅうや4択では更新しません。</p><ol class="grade-steps" aria-label="階級ごとの必要な評価">${GRADES.map(g=>`<li><b>${g.label}</b> ${showScore(g.minScore)}〜</li>`).join('')}</ol></details>
+ </div></section>`;
+}
 function titlePage(){
  setMarkup('title',`<section class="title-card"><img class="title-logo" src="assets/approved-logo.png" alt="すいのキーボードーナッツ"><h1 class="sr-only">${requestedCourse?safe(courseName(requestedCourse))+" | ":""}すいのキーボードーナッツ</h1><img class="title-island" src="assets/island-terrain.webp" alt="" fetchpriority="high"><div class="title-controls">${button('enter-island','はじめる','primary')}${button('title-settings','音のせってい')}</div></section>`);
  focusAct('enter-island');
@@ -103,7 +129,7 @@ function home(){
  const exhibit=allFacilities.find(r=>r[0]===selected)||allFacilities[3];
  const best=[...(snapshot?.runs||[])].filter(r=>r.course===exhibit[0]&&r.mode==='normal').reduce((x,r)=>x===null||r.score>x?r.score:x,null);
  setMarkup('home',`<div class="map-layout"><div class="island-map" aria-label="ドーナッツ島"><img class="terrain" src="assets/island-terrain.webp" alt="">
- ${allFacilities.map(([id,label,n,x,y])=>`<button class="facility" type="button" data-facility="${id}" aria-pressed="${id===selected}" ${n?'':'aria-disabled="true" tabindex="-1"'} style="left:${x}%;top:${y}%">${id===BIRD_PICTURE_ID?'<img alt="" src="assets/birds-omochi/java-sparrow.webp">':id===SHARK_PICTURE_ID?'<img class="shark-map-art" alt="" src="assets/sharks/whale-shark.webp">':id===FLAGS_ID?'<img alt="" src="assets/flag-course.svg">':sprites[id]?'<img alt="" src="assets/'+sprites[id]+'-house.webp">':'<span class="facility-art" aria-hidden="true">'+(n?'· · ·':'⚒')+'</span>'}<span class="label">${label}</span></button>`).join('')}</div>${top()}<aside class="guide card"><span class="tag">ドーナッツ島</span><h1>${exhibit[1]}</h1><p class="count">${exhibit[2]||'－'} もん</p><p>${summaries[selected]||'このコースは制作中です。'}</p>${available.has(selected)?'<p class="small">このコース全体の最高：'+(best===null?'まだありません':showScore(best)+'文字／分')+'</p>':''}${available.has(selected)?button('prep','あそぶ','primary'):''}${snapshot?.actives?.length?button('saved','つづきから（練習）'):''}</aside></div>`);
+ ${allFacilities.map(([id,label,n,x,y])=>`<button class="facility" type="button" data-facility="${id}" aria-pressed="${id===selected}" ${n?'':'aria-disabled="true" tabindex="-1"'} style="left:${x}%;top:${y}%">${id===BIRD_PICTURE_ID?'<img alt="" src="assets/birds-omochi/java-sparrow.webp">':id===SHARK_PICTURE_ID?'<img class="shark-map-art" alt="" src="assets/sharks/whale-shark.webp">':id===FLAGS_ID?'<img alt="" src="assets/flag-course.svg">':sprites[id]?'<img alt="" src="assets/'+sprites[id]+'-house.webp">':'<span class="facility-art" aria-hidden="true">'+(n?'· · ·':'⚒')+'</span>'}<span class="label">${label}</span></button>`).join('')}</div>${top()}<aside class="guide card"><span class="tag">ドーナッツ島</span>${homeGrade()}<h1>${exhibit[1]}</h1><p class="count">${exhibit[2]||'－'} もん</p><p>${summaries[selected]||'このコースは制作中です。'}</p>${available.has(selected)?'<p class="small">このコース全体の最高：'+(best===null?'まだありません':showScore(best)+'文字／分')+'</p>':''}${available.has(selected)?button('prep','あそぶ','primary'):''}${snapshot?.actives?.length?button('saved','つづきから（練習）'):''}</aside></div>`);
 }
 const mathUnitPanel=()=>`<fieldset><legend>習った計算をえらぶ</legend><div class="math-units">${MATH_UNITS.map(u=>`<label><input type="checkbox" data-math-unit="${u.id}" ${mathUnitSet.has(u.id)?'checked':''}> ${safe(u.label)}</label>`).join('')}</div></fieldset><p id="test-msg" class="prompt">答えに上の数字キーとテンキーの両方を使えます。</p>`;
 function prep(){
@@ -168,7 +194,7 @@ function nextQuiz(){
  if(quiz.index<quiz.deck.length){showQuiz();return;}
  const missed=quiz.answers.filter(x=>!x.correct),total=quiz.deck.length,correct=total-missed.length;
  const review=missed.length?`<h2>もう一度、名前と答えを見てみよう</h2><ul class="quiz-review">${missed.map(({item})=>{const q=item.question;return `<li>${q.picture||q.shape?`<img src="assets/${safe(q.picture||q.shape)}" alt="">`:''}<div>${!q.picture&&!q.shape?'<p>'+safe(q.display)+'</p>':''}<strong>${safe(item.correctLabel)}</strong>${q.explanation?'<p>'+safe(q.explanation)+'</p>':''}</div></li>`;}).join('')}</ul>`:'<p>全問正解！</p>';
- setMarkup('quiz-result',top(true)+`<section class="shell card quiz-shell" aria-labelledby="quiz-result-title"><span class="tag">4択クイズ · ${safe(quizTopic())}</span><h1 id="quiz-result-title">クイズの結果</h1><p class="quiz-score"><strong>${correct} / ${total}</strong> 問正解</p><p class="small">クイズの結果は、タイピングの記録・チケットに入りません。</p>${review}<div class="controls">${missed.length?button('quiz-review','まちがえた問題だけ','primary'):''}${button('quiz-start',quiz.course==='kanji'?'新しい50問':'新しい10問')}${button('prep','コースへ')}${button('home','島へ')}</div>${quiz.course===FLAGS_ID?flagCredits:''}${relatedAfter(quiz.course)}</section>`);
+ setMarkup('quiz-result',top(true)+`<section class="shell card quiz-shell" aria-labelledby="quiz-result-title"><span class="tag">4択クイズ · ${safe(quizTopic())}</span><h1 id="quiz-result-title">クイズの結果</h1><p class="quiz-score"><strong>${correct} / ${total}</strong> 問正解</p><p class="small">4択はれんしゅうです。タイピングの記録・階級・チケットは変わりません。</p>${review}<div class="controls">${missed.length?button('quiz-review','まちがえた問題だけ','primary'):''}${button('quiz-start',quiz.course==='kanji'?'新しい50問':'新しい10問')}${button('prep','コースへ')}${button('home','島へ')}</div>${quiz.course===FLAGS_ID?flagCredits:''}${relatedAfter(quiz.course)}</section>`);
  focusAct(missed.length?'quiz-review':'quiz-start');
 }
 
@@ -287,7 +313,7 @@ async function submit(){
 function result(){
  let p=lastResult;let msg=p.mode==='practice'?'練習でゴール！':p.newBest?'自己ベスト！':'ゴール！';
  const right=snapshot?.rights.find(r=>r.playId===p.id&&!r.claimed);
- setMarkup('result',top(true)+`<div class="shell card"><span class="tag">${playCourseName(p)} · ${p.questionCount||10}問クリア</span><h1>${msg}</h1><div class="report"><div>かかった時間<strong>${(p.elapsed/1000).toFixed(2)}</strong>秒</div><div>1分に<strong>${showScore(p.score)}</strong>文字</div>${p.scope===SHARK_STARTER_SCOPE?'':'<div>今回の順位<strong>'+p.rank+'</strong>位</div>'}</div><p>一回で正解：${p.firstCorrect} / ${p.questionCount||10}問</p>${p.scope!==SHARK_STARTER_SCOPE&&p.previous!==null?'<p>直前までの最高記録：'+showScore(p.previous)+'文字／分。今回との差：'+(p.score>=p.previous?'+':'')+showScore(p.score-p.previous)+'</p>':''}${p.finalExplanation?'<details><summary>最後の問題の解説</summary><p>'+safe(p.finalExplanation)+'</p>'+ (p.course===FLAGS_ID?flagMiniMap(flagFromId(p.problemIds?.at(-1))):'')+'</details>':''}${p.newBest?'<p class="new-record-ribbon">☆ あたらしい記録 ☆</p>':''}<p class="ticket-status">${safe(ticketMessage(p,right))}</p>${p.course===BIRD_PICTURE_ID?`<p class="small">絵：<a href="${BIRD_GUIDE}">おもちの文鳥ぐらし「庭の鳥図鑑」</a> ／ <a href="assets/birds-omochi/credits.json">絵の出典</a></p>`:p.course===SHARK_PICTURE_ID?'<p class="small"><a href="assets/sharks/credits.json">絵とサメの出典</a></p>':''}<div class="controls">${right?button('claim-'+p.id,'チケットをえらぶ','primary'):''}${button('tickets','チケット帳')}${button('prep','もう一度')}${button('home','島へ')}</div>${p.course===FLAGS_ID?flagCredits:''}${relatedAfter(p.course)}</div>`);focusAct(right?'claim-'+p.id:'home');
+ setMarkup('result',top(true)+`<div class="shell card"><span class="tag">${playCourseName(p)} · ${p.questionCount||10}問クリア</span><h1>${msg}</h1>${resultGrade(p)}<div class="report"><div>かかった時間<strong>${(p.elapsed/1000).toFixed(2)}</strong>秒</div><div>1分に<strong>${showScore(p.score)}</strong>文字</div>${p.scope===SHARK_STARTER_SCOPE?'':'<div>コースの順位<strong>'+p.rank+'</strong>位</div>'}</div><p>一回で正解：${p.firstCorrect} / ${p.questionCount||10}問</p>${p.scope!==SHARK_STARTER_SCOPE&&p.previous!==null?'<p>直前までの最高記録：'+showScore(p.previous)+'文字／分。今回との差：'+(p.score>=p.previous?'+':'')+showScore(p.score-p.previous)+'</p>':''}${p.finalExplanation?'<details><summary>最後の問題の解説</summary><p>'+safe(p.finalExplanation)+'</p>'+ (p.course===FLAGS_ID?flagMiniMap(flagFromId(p.problemIds?.at(-1))):'')+'</details>':''}${p.newBest?'<p class="new-record-ribbon">☆ あたらしい記録 ☆</p>':''}<p class="ticket-status">${safe(ticketMessage(p,right))}</p>${p.course===BIRD_PICTURE_ID?`<p class="small">絵：<a href="${BIRD_GUIDE}">おもちの文鳥ぐらし「庭の鳥図鑑」</a> ／ <a href="assets/birds-omochi/credits.json">絵の出典</a></p>`:p.course===SHARK_PICTURE_ID?'<p class="small"><a href="assets/sharks/credits.json">絵とサメの出典</a></p>':''}<div class="controls">${right?button('claim-'+p.id,'チケットをえらぶ','primary'):''}${button('records','きろく帳')}${button('tickets','チケット帳')}${button('prep','もう一度')}${button('home','島へ')}</div>${p.course===FLAGS_ID?flagCredits:''}${relatedAfter(p.course)}</div>`);focusAct(right?'claim-'+p.id:'home');
 }
 async function tickets(){
  snapshot=await database.read();
@@ -319,7 +345,7 @@ async function records(){
  }).join('');
  const normal=groups('normal'),practice=groups('practice');
  setMarkup('records',desk('records','きろく帳','コースごとの自己ベストや、れんしゅうの歩みを見られます。',`
- <div class="desk-goal"><b>最初のチケットの目標</b><span><strong>60.1</strong> 文字／分</span></div>
+ ${gradeGuide()}<div class="desk-goal"><b>最初のチケットの目標</b><span><strong>60.1</strong> 文字／分</span></div>
  <section class="desk-panel"><h2>きろくに挑戦</h2><div class="record-grid">${normal||'<p class="empty-line">まだ通常の記録はありません。</p>'}</div></section>
  <section class="desk-panel practice-panel"><h2>れんしゅう</h2><div class="record-grid">${practice||'<p class="empty-line">まだれんしゅうの記録はありません。</p>'}</div></section>`));main.querySelector('#desk-title')?.focus({preventScroll:true});
 }

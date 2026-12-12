@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.14'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.15'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -288,7 +288,7 @@ for(const [i,route] of ['index.html',...courseSlugs.map(s=>'courses/'+s+'/index.
  assert(html.includes('rel="mask-icon"')&&html.includes('share-launch.mjs?v=1.2.10'));
  assert(html.includes('Content-Security-Policy'));
  assert.equal((html.match(/href="\/#project-keyboardinuts"/g)||[]).length,1,route);
- assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.14'),route);
+ assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.15'),route);
  assert.equal(get('og:image:width'),'1200');assert.equal(get('og:image:height'),'630');
  assert(readFileSync(resolve(root,new URL(img).pathname.replace('/keyboardinuts/',''))).length>15000);
  const j=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
@@ -303,3 +303,31 @@ assert(readFileSync(resolve(root,'llms.txt'),'utf8').includes(urls.at(-1)));
 assert(readFileSync(resolve(root,'404.html'),'utf8').includes('href="/keyboardinuts/"'));
 assert(readFileSync(resolve(root,'favicon.ico')).length>1000);
 console.log('Launch Pack: 11 unique canonical pages and social cards, JSON-LD, sitemap, icons, manifest, and styled noindex 404.');
+
+const {GRADES,gradeForRun,bestGrade}=await src('src/core/grade.mjs');
+assert.equal(GRADES.length,31);
+assert.equal(new Set(GRADES.map(x=>x.label)).size,31);
+const run=(score,firstCorrect=10,mode='normal',id='a')=>({score,firstCorrect,questionCount:10,mode,id});
+for(const [i,g] of GRADES.entries()){
+ assert.equal(gradeForRun(run(g.minScore)).label,g.label);
+ if(i)assert.equal(gradeForRun(run(g.minScore-1)).label,GRADES[i-1].label);
+}
+assert.equal(gradeForRun(run(600)).label,'15級');
+assert.equal(gradeForRun(run(600,9)).points,540);
+assert.equal(gradeForRun(run(600,9)).label,'17級');
+assert.equal(gradeForRun(run(1800,0)).label,'30級');
+assert.equal(gradeForRun(run(1800)).label,'初段');
+assert.equal(gradeForRun(run(1200)).next,null);
+assert.equal(gradeForRun(run(1200,11)),null);
+assert.equal(bestGrade([]),null);
+assert.equal(bestGrade([run(1200,10,'practice')]),null);
+assert.equal(bestGrade([{...run(1200),usedHint:true}]),null);
+const older=[run(600,10,'normal','old'),run(500,10,'normal','latest'),run(1500,10,'practice','practice')];
+assert.equal(bestGrade(structuredClone(older)).label,'15級');
+assert.equal(bestGrade(older,'old').label,'18級');
+assert.equal(bestGrade([...older,run(800,10,'normal','higher')]).label,'10級');
+assert.equal(bestGrade(JSON.parse(JSON.stringify(older))).label,'15級');
+assert.equal(resultRule({mode:'normal',previous:null,score:600}).right,false);
+assert.equal(resultRule({mode:'normal',previous:null,score:601}).right,true);
+assert(game.includes('resultGrade(p)')&&game.includes('gradeGuide()')&&game.includes('homeGrade()'));
+console.log('Player grade: all 31 exact thresholds, accuracy, lower rematches, practice/hints, old profiles and unchanged tickets checked.');
