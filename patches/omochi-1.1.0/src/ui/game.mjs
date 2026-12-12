@@ -1,7 +1,7 @@
 import {GRADES,gradeForRun,bestGrade} from '../core/grade.mjs?v=1.2.15';
 import {flagsPool,flagFromId,FLAGS_ID,FLAGS_COUNT} from '../data/flags.mjs?v=1.2.7';
 import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.12';
-import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs?v=1.2.6';
+import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs?v=1.2.17';
 import {store} from '../storage/store.mjs?v=1.2.7';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
 import {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_STARTER_SCOPE,sharkLevels,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.4';
@@ -364,7 +364,8 @@ function setting(){
  <section class="desk-panel setting-music"><h2><span aria-hidden="true">♪</span> 音楽</h2>
  <label class="desk-select"><span>島の曲</span><select data-audio="bgmIsland">${bgChoices(settings.bgmIsland||'bgm-01')}</select></label>
  <label class="desk-select"><span>あそぶときの曲</span><select data-audio="bgmPlay">${bgChoices(settings.bgmPlay||'bgm-04')}</select></label>
- ${volume('bgm','音楽の音量',settings.bgm??.34)}${toggle('音楽を止める','data-audio="muteMusic"',settings.muteMusic)}</section>
+ ${volume('bgm','音楽の音量',settings.bgm??.34)}${toggle('音楽を止める','data-audio="muteMusic"',settings.muteMusic)}
+ <details><summary>曲のもとになった名曲</summary><ul>${soundCatalog.assets.filter(a=>a.melodySource).map(a=>`<li><strong>${safe(a.title)}</strong><br>${safe(a.melodySource)}</li>`).join('')}</ul><p class="small"><a href="assets/audio/credits.md">楽譜と編曲の出典</a></p></details></section>
  <section class="desk-panel setting-effects"><h2><span aria-hidden="true">✦</span> 効果音</h2>
  <p class="small">正解したときや、キーを打つときの音です。</p>
  ${volume('sfx','効果音の音量',settings.sfx??.40)}${toggle('効果音を止める','data-audio="muteEffects"',settings.muteEffects)}${toggle('打つ音を鳴らす','data-audio="keyEffects"',settings.keyEffects!==false)}</section>
