@@ -1,5 +1,5 @@
 {
-  "art": "識別の参考資料をもとにこのゲーム用に制作した図鑑風イラスト（実写ではありません）。最初の3種は採用見本から切り出し、追加7種は個別に制作。",
+  "art": "識別の参考資料をもとにこのゲーム用に制作した図鑑風イラスト（実写ではありません）。初級の最初の3種は採用見本から切り出し、残りは1種ずつ制作しました。",
   "items": [
     {
       "id": "whale-shark",
@@ -88,6 +88,76 @@
       "scientific": "Heterodontus japonicus",
       "identificationSource": "https://www.kaiyukan.com/connect/blog/2022/12/part11.html",
       "sha256": "a6bc899a57714f3fac1d1ccd8211aa1bc09fab4686fc07d889998ecdcfd175ab"
+    },
+    {
+      "id": "sand-tiger-shark",
+      "name": "シロワニ",
+      "scientific": "Carcharias taurus",
+      "identificationSource": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/sand-tiger-shark/",
+      "sha256": "8ab60769d4d8f70cca352e4c78ccbd28d2723875ef65dc49c79a19db820ce56d"
+    },
+    {
+      "id": "shortfin-mako",
+      "name": "アオザメ",
+      "scientific": "Isurus oxyrinchus",
+      "identificationSource": "https://www.fisheries.noaa.gov/species/shortfin-mako-shark",
+      "sha256": "11bd2560ba27d877a240ea19e9d7d56f0e37825218f0959a36c945cafe341863"
+    },
+    {
+      "id": "blue-shark",
+      "name": "ヨシキリザメ",
+      "scientific": "Prionace glauca",
+      "identificationSource": "https://www.dfo-mpo.gc.ca/species-especes/profiles-profils/blueshark-requinbleu-eng.html",
+      "sha256": "c7a4bd3e304d7781d4d9e933fecdec3d20968711c3c102cc571fdde531cf427d"
+    },
+    {
+      "id": "bull-shark",
+      "name": "オオメジロザメ",
+      "scientific": "Carcharhinus leucas",
+      "identificationSource": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/bull-shark/",
+      "sha256": "3c61e2160070aa5ae8b16f6583bef5fa6be13c25ad4c9f63dd0de3d4ffaf35d1"
+    },
+    {
+      "id": "zebra-shark",
+      "name": "トラフザメ",
+      "scientific": "Stegostoma tigrinum",
+      "identificationSource": "https://churaumi.okinawa/fishbook/00000529/",
+      "sha256": "d2d11bbf7fa06064ed724ac878171a6d8004b0586a5efd06aacd676856009eb2"
+    },
+    {
+      "id": "greenland-shark",
+      "name": "ニシオンデンザメ",
+      "scientific": "Somniosus microcephalus",
+      "identificationSource": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/cosewic-assessments-status-reports/greenland-shark-2025.html",
+      "sha256": "03cfdcb81d01a3e4574a279e1eb26a2c5b8cb54d682e7caa21a03226fa69e37e"
+    },
+    {
+      "id": "common-thresher-shark",
+      "name": "マオナガ",
+      "scientific": "Alopias vulpinus",
+      "identificationSource": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/thresher-shark/",
+      "sha256": "986fa1a25b52069d6e4e946496578f34617f3ef124465d0d232f31fde691b145"
+    },
+    {
+      "id": "blacktip-reef-shark",
+      "name": "ツマグロ",
+      "scientific": "Carcharhinus melanopterus",
+      "identificationSource": "https://australian.museum/learn/animals/fishes/blacktip-reef-shark-carcharhinus-melanopterus-quoy-gaimard-1824/",
+      "sha256": "2925649f8644eecc9f5693cdd5693d207f7785395fa908352ea4e30c2a823865"
+    },
+    {
+      "id": "whitetip-reef-shark",
+      "name": "ネムリブカ",
+      "scientific": "Triaenodon obesus",
+      "identificationSource": "https://churaumi.okinawa/fishbook/1578456463/",
+      "sha256": "9544865e646c0c531a1382510e6a30771be74347df7601801dc026beb4bbe220"
+    },
+    {
+      "id": "lemon-shark",
+      "name": "レモンザメ",
+      "scientific": "Negaprion brevirostris",
+      "identificationSource": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/lemon-shark/",
+      "sha256": "6f32ed90042797fc700b1149aca45d7d29695a203914424cd118fca61b6f1d41"
     }
   ]
 }

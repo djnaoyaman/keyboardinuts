@@ -1,7 +1,7 @@
 import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs';
-import {store} from '../storage/store.mjs?v=1.2.1';
+import {store} from '../storage/store.mjs?v=1.2.2';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
-import {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_STARTER_SCOPE} from '../data/shark-picture.mjs?v=1.2.1';
+import {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_STARTER_SCOPE,sharkLevels,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.2';
 import {MATH_UNITS,DEFAULT_MATH_UNITS,MATH_FORMATS,createMathRound,gradeMath} from '../data/math.mjs';
 import {glossaryCandidate} from '../data/glossary.mjs';
 import {prefectures, DATA_VERSION as PREF_VERSION} from '../data/prefectures.mjs';
@@ -17,7 +17,7 @@ const allFacilities=[
 ];
 const available=new Set(['pref','math','kanji','fish','bug','bird','plant',...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[]),...(sharkPicturePool.length>=SHARK_PICTURE_COUNT?[SHARK_PICTURE_ID]:[])]);
 const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',sharkpic:'fish',soon3:'soon'};
-const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}項目。毎回10問、絵を見て名前を打とう。`,sharkpic:'海のサメを、模様や頭、ひれの形から見分けよう。初級10種。絵を見て名前を打とう。'};
+const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}項目。毎回10問、絵を見て名前を打とう。`,sharkpic:'海のサメを、模様や頭、ひれの形から見分けよう。初級・中級の各10種。絵を見て名前を打とう。'};
 const miniIsland=(i,n)=>{const theta=i/n*2*Math.PI-Math.PI/2;return `<div class="mini-island" aria-hidden="true"><img src="assets/island-terrain.webp" alt=""><span style="left:${50+34*Math.cos(theta)}%;top:${50+30*Math.sin(theta)}%"></span></div>`;};
 const courseName=id=>allFacilities.find(x=>x[0]===id)?.[1]||id;
 const poolFor=id=>id==='pref'?prefectures.map(q=>({...q,scope:'jp-47',dataVersion:PREF_VERSION})):id==='fish'?fish:id===BIRD_PICTURE_ID?birdPicturePool:id===SHARK_PICTURE_ID?sharkPicturePool:glossaryCandidate.filter(q=>q.course===id);
@@ -40,7 +40,11 @@ const button=(a,v,css='')=>`<button type="button" class="btn ${css}" data-act="$
 const top=(small=false)=>`<header class="chrome"><img class="logo" src="assets/approved-logo.png" alt="すいのキーボードーナッツ">${small?'':'<div class="tools">'+button('records','きろく')+button('tickets','チケット')+button('settings','せってい')+'</div>'}</header>`;
 const sharkCourse=()=>selected===SHARK_PICTURE_ID;
 const pictureCreature=q=>q.course===SHARK_PICTURE_ID?'サメ':'鳥';
-const requestedCourse=new URLSearchParams(location.search).get('course');
+const query=new URLSearchParams(location.search);
+const requestedCourse=query.get('course');
+let sharkLevel=sharkLevels.find(l=>l.id===query.get('level'))??sharkLevels[0];
+const playCourseName=p=>courseName(p.course)+(p.course===SHARK_PICTURE_ID?'・'+(p.scope===SHARK_STARTER_SCOPE?'おためし':sharkLevelFromScope(p.scope)?.label??'初級'):'');
+const sharkLevelPanel=()=>`<fieldset><legend>サメのレベル</legend>${sharkLevels.map(l=>`<label><input type="radio" name="shark-level" value="${l.id}" ${l===sharkLevel?'checked':''}> ${l.label}（10種）</label>`).join('')}</fieldset>`;
 const apple=()=>({kana:'',pending:''});
 let database,snapshot,phase='home',selected=requestedCourse===SHARK_PICTURE_ID&&available.has(SHARK_PICTURE_ID)?SHARK_PICTURE_ID:'fish',play=null,settings={input:'roma',script:'hiragana',reduced:false},ready=apple(),answer=apple(),lastResult=null,temporaryResult=null;
 let clockLoop=0,lockedEnter=false,lockedEsc=false,composing=false,notice='',readFailure=null,compositionEat=false,countVersion=0,starting=false,previousExplanation='';
@@ -82,8 +86,8 @@ function prep(){
  ready=apple();
  let curr=allFacilities.find(x=>x[0]===selected);
  if(selected==='math'){setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">計算・20もん</span><h1>どの計算であそぶ？</h1>${mathUnitPanel()}${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);focusAct('start');return;}
- setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}項目の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:sharkCourse()?'図鑑風の絵を見て、サメの名前を打とう。なじみ深い初級の10種が、毎回ランダムな順で1回ずつ登場。3問だけでも遊べます。':'読みを打って、Enterで答えよう。'}</p>
- <div class="settings-grid"><fieldset><legend>キーボード</legend><label><input type="radio" name="input" value="roma" ${settings.input==='roma'?'checked':''}> ローマ字</label><label><input type="radio" name="input" value="jis" ${settings.input==='jis'?'checked':''}> JISかな</label></fieldset><fieldset><legend>表示する文字</legend><label><input type="radio" name="script" value="hiragana" ${settings.script==='hiragana'?'checked':''}> ひらがな</label><label><input type="radio" name="script" value="katakana" ${settings.script==='katakana'?'checked':''}> カタカナ</label></fieldset></div>
+ setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}項目の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:sharkCourse()?'図鑑風の絵を見て、サメの名前を打とう。えらんだレベルから10種がランダムな順で1回ずつ登場します。「おためし3問」は初級から。':'読みを打って、Enterで答えよう。'}</p>
+ ${sharkCourse()?sharkLevelPanel():''}<div class="settings-grid"><fieldset><legend>キーボード</legend><label><input type="radio" name="input" value="roma" ${settings.input==='roma'?'checked':''}> ローマ字</label><label><input type="radio" name="input" value="jis" ${settings.input==='jis'?'checked':''}> JISかな</label></fieldset><fieldset><legend>表示する文字</legend><label><input type="radio" name="script" value="hiragana" ${settings.script==='hiragana'?'checked':''}> ひらがな</label><label><input type="radio" name="script" value="katakana" ${settings.script==='katakana'?'checked':''}> カタカナ</label></fieldset></div>
  <label for="try">ためし打ち</label><input id="try" readonly class="answer" autocomplete="off" placeholder="ここでためそう"><p id="test-msg" class="prompt">${baseTryHelp}${settings.input==='roma'?' '+romanHelp:''}</p>
   ${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice',sharkCourse()?'10問をれんしゅう':'れんしゅう')}${sharkCourse()?button('shark-quick','おためし3問'):''}${button('home','島へ')}</div></div>`);focusAct('start');
 }
@@ -94,7 +98,7 @@ function mathFields(q){
 }
 function showPlay(){
  const q=play.questions[play.index];
- setMarkup('play',top(true)+`<section class="game-shell card" aria-labelledby="game-prompt"><div class="game-top"><div><span class="tag ${play.mode==='practice'?'practice':''}">${play.mode==='practice'?'れんしゅう':'きろくに挑戦'}</span><p>${courseName(play.course)} · ${play.input==='number'?'数字':play.input==='jis'?'JISかな':'ローマ字'}</p></div><div><p>${play.index+1} / ${play.questions.length} もん</p><p class="counter"><span id="running">${(elapsed()/1000).toFixed(2)}</span> 秒</p></div>${miniIsland(play.index,play.questions.length)}</div>
+ setMarkup('play',top(true)+`<section class="game-shell card" aria-labelledby="game-prompt"><div class="game-top"><div><span class="tag ${play.mode==='practice'?'practice':''}">${play.mode==='practice'?'れんしゅう':'きろくに挑戦'}</span><p>${playCourseName(play)} · ${play.input==='number'?'数字':play.input==='jis'?'JISかな':'ローマ字'}</p></div><div><p>${play.index+1} / ${play.questions.length} もん</p><p class="counter"><span id="running">${(elapsed()/1000).toFixed(2)}</span> 秒</p></div>${miniIsland(play.index,play.questions.length)}</div>
  <progress aria-label="島を一周するまで" class="progress" value="${play.index}" max="${play.questions.length}"></progress>
  <h1 id="game-prompt" class="problem">${q.picture?`<figure class="bird-picture"><img alt="${safe(q.alt)}" src="assets/${safe(q.picture)}"><figcaption>この${pictureCreature(q)}の名前は？</figcaption></figure>`:q.shape?`<img alt="${safe(q.alt)}" src="assets/${safe(q.shape)}">`:safe(q.display)}</h1>
  ${play.input!=='number'?'<p class="question-context"'+(q.context?'':' aria-hidden="true"')+'>'+(q.context?safe(q.context):'&nbsp;')+'</p>':''}
@@ -125,13 +129,13 @@ async function start(mode,saved=null,quick=false){
  if(starting)return;
  if(quick&&sharkCourse())mode='practice';
  if(!database){notice='保存を用意できません。読み込み直してください。';return pausedError(notice);}
- if(saved){play={...saved};markPractice('resume');}
+ if(saved){play={...saved};sharkLevel=sharkLevelFromScope(play.scope)??sharkLevel;markPractice('resume');}
  else {
   try {
    let q,scope,frameVersion=RULE_VERSION,frameData=DATA_VERSION;
    if(selected==='math'){
     const x=createMathRound([...mathUnitSet]);q=x.questions;scope=x.rankKey;frameVersion=x.rulesVersion;frameData='math-generators-v1';
-   } else {const short=quick&&sharkCourse();const pool=short?sharkStarterPool:poolFor(selected);q=selected==='kanji'?drawKanji50():draw(pool,short?sharkStarterPool.length:allFacilities.find(x=>x[0]===selected)[2]);scope=q[0].scope;frameData=q[0].dataVersion;}
+   } else {const short=quick&&sharkCourse();const pool=short?sharkStarterPool:sharkCourse()?sharkLevel.pool:poolFor(selected);q=selected==='kanji'?drawKanji50():draw(pool,short?sharkStarterPool.length:allFacilities.find(x=>x[0]===selected)[2]);scope=q[0].scope;frameData=q[0].dataVersion;}
    play={id:crypto.randomUUID(),course:selected,scope,difficulty:'standard',input:selected==='math'?'number':settings.input,script:settings.script,ruleVersion:frameVersion,dataVersion:frameData,mode,questions:q,index:0,prior:0,errors:0,wrongQuestions:[],usedHint:false,practiceReason:mode==='practice'?'practice':undefined};
   }catch(e){let msg=document.querySelector('#test-msg');if(msg)msg.textContent=mathUnitSet.size===0&&selected==='math'?'計算の種類を一つ以上えらぼう。':'使用できる問題が足りません。';return;}
  }
@@ -202,7 +206,7 @@ async function submit(){
 function result(){
  let p=lastResult;let msg=p.mode==='practice'?'練習でゴール！':p.newBest?'自己ベスト！':'ゴール！';
  const right=snapshot?.rights.find(r=>r.playId===p.id&&!r.claimed);
- setMarkup('result',top(true)+`<div class="shell card"><span class="tag">${courseName(p.course)} · ${p.questionCount||10}問クリア</span><h1>${msg}</h1><div class="report"><div>かかった時間<strong>${(p.elapsed/1000).toFixed(2)}</strong>秒</div><div>1分に<strong>${showScore(p.score)}</strong>文字</div>${p.scope===SHARK_STARTER_SCOPE?'':'<div>今回の順位<strong>'+p.rank+'</strong>位</div>'}</div><p>一回で正解：${p.firstCorrect} / ${p.questionCount||10}問</p>${p.scope!==SHARK_STARTER_SCOPE&&p.previous!==null?'<p>直前までの最高記録：'+showScore(p.previous)+'文字／分。今回との差：'+(p.score>=p.previous?'+':'')+showScore(p.score-p.previous)+'</p>':''}${p.finalExplanation?'<details><summary>最後の問題の解説</summary><p>'+safe(p.finalExplanation)+'</p></details>':''}${p.newBest?'<p class="new-record-ribbon">☆ あたらしい記録 ☆</p>':''}<p class="ticket-status">${safe(ticketMessage(p,right))}</p>${p.course===BIRD_PICTURE_ID?`<p class="small">絵：<a href="${BIRD_GUIDE}">おもちの文鳥ぐらし「庭の鳥図鑑」</a> ／ <a href="assets/birds-omochi/credits.json">絵の出典</a></p>`:p.course===SHARK_PICTURE_ID?'<p class="small"><a href="assets/sharks/credits.json">絵とサメの出典</a></p>':''}<div class="controls">${right?button('claim-'+p.id,'チケットをえらぶ','primary'):''}${button('tickets','チケット帳')}${button('prep','もう一度')}${button('home','島へ')}</div></div>`);focusAct(right?'claim-'+p.id:'home');
+ setMarkup('result',top(true)+`<div class="shell card"><span class="tag">${playCourseName(p)} · ${p.questionCount||10}問クリア</span><h1>${msg}</h1><div class="report"><div>かかった時間<strong>${(p.elapsed/1000).toFixed(2)}</strong>秒</div><div>1分に<strong>${showScore(p.score)}</strong>文字</div>${p.scope===SHARK_STARTER_SCOPE?'':'<div>今回の順位<strong>'+p.rank+'</strong>位</div>'}</div><p>一回で正解：${p.firstCorrect} / ${p.questionCount||10}問</p>${p.scope!==SHARK_STARTER_SCOPE&&p.previous!==null?'<p>直前までの最高記録：'+showScore(p.previous)+'文字／分。今回との差：'+(p.score>=p.previous?'+':'')+showScore(p.score-p.previous)+'</p>':''}${p.finalExplanation?'<details><summary>最後の問題の解説</summary><p>'+safe(p.finalExplanation)+'</p></details>':''}${p.newBest?'<p class="new-record-ribbon">☆ あたらしい記録 ☆</p>':''}<p class="ticket-status">${safe(ticketMessage(p,right))}</p>${p.course===BIRD_PICTURE_ID?`<p class="small">絵：<a href="${BIRD_GUIDE}">おもちの文鳥ぐらし「庭の鳥図鑑」</a> ／ <a href="assets/birds-omochi/credits.json">絵の出典</a></p>`:p.course===SHARK_PICTURE_ID?'<p class="small"><a href="assets/sharks/credits.json">絵とサメの出典</a></p>':''}<div class="controls">${right?button('claim-'+p.id,'チケットをえらぶ','primary'):''}${button('tickets','チケット帳')}${button('prep','もう一度')}${button('home','島へ')}</div></div>`);focusAct(right?'claim-'+p.id:'home');
 }
 async function tickets(){
  snapshot=await database.read();
@@ -219,7 +223,7 @@ async function tickets(){
 }
 async function savedGames(){
  snapshot=await database.read();
- setMarkup('saved',top(true)+`<div class="shell card"><h1>どの続きから？</h1><p>途中からの回は、練習です。</p><p id="test-msg" class="prompt" role="status"></p><div class="ticket-list">${snapshot.actives.map(p=>'<div class="ticket">'+button('resume-'+p.id,safe(courseName(p.course)+' '+p.index+'/'+p.questions.length+'問'))+'</div>').join('')||'<p>途中の記録はありません。</p>'}</div><div class="controls">${button('home','島へ')}</div></div>`);
+ setMarkup('saved',top(true)+`<div class="shell card"><h1>どの続きから？</h1><p>途中からの回は、練習です。</p><p id="test-msg" class="prompt" role="status"></p><div class="ticket-list">${snapshot.actives.map(p=>'<div class="ticket">'+button('resume-'+p.id,safe(playCourseName(p)+' '+p.index+'/'+p.questions.length+'問'))+'</div>').join('')||'<p>途中の記録はありません。</p>'}</div><div class="controls">${button('home','島へ')}</div></div>`);
 }
 function choose(id){
  setMarkup('choose',top(true)+`<div class="shell card"><h1>どちらにする？</h1><p>一枚だけ受け取れます。</p><div class="controls">${button('choose-mom-'+id,T[0],'primary')}${button('choose-dad-'+id,T[1],'primary')}${button('tickets','あとで')}</div></div>`);
@@ -230,7 +234,7 @@ async function records(){
  const groups=m=>[...new Set(snapshot.runs.filter(p=>p.mode===m).map(recordKey))].map(k=>{
   const rows=rankList(snapshot.runs.filter(p=>recordKey(p)===k)),p=rows[0];
   const scope=p.course==='math'?MATH_UNITS.filter(u=>p.scope.includes(u.id)).map(u=>u.label).join('、'):p.questionCount+'問';
-  return `<article class="record-card"><header><h3>${safe(courseName(p.course))}</h3><span>${p.input==='roma'?'ローマ字':p.input==='jis'?'JISかな':'数字'}</span></header><p class="small">${safe(scope)}</p><ol class="record-list">${rows.slice(0,3).map(row).join('')}</ol>${rows.length>3?`<details><summary>ほかの記録（${rows.length-3}回）</summary><ol class="record-list">${rows.slice(3).map(row).join('')}</ol></details>`:''}</article>`;
+  return `<article class="record-card"><header><h3>${safe(playCourseName(p))}</h3><span>${p.input==='roma'?'ローマ字':p.input==='jis'?'JISかな':'数字'}</span></header><p class="small">${safe(scope)}</p><ol class="record-list">${rows.slice(0,3).map(row).join('')}</ol>${rows.length>3?`<details><summary>ほかの記録（${rows.length-3}回）</summary><ol class="record-list">${rows.slice(3).map(row).join('')}</ol></details>`:''}</article>`;
  }).join('');
  const normal=groups('normal'),practice=groups('practice');
  setMarkup('records',desk('records','きろく帳','コースごとの自己ベストや、れんしゅうの歩みを見られます。',`
@@ -294,7 +298,7 @@ main.addEventListener('click',async e=>{
  }catch(err){pausedError(err.message);}
 });
 main.addEventListener('change',async e=>{
- const t=e.target;if(t.dataset.mathUnit){if(t.checked)mathUnitSet.add(t.dataset.mathUnit);else mathUnitSet.delete(t.dataset.mathUnit);database?.putSettings({mathUnits:[...mathUnitSet]}).catch(()=>{});return;}
+ const t=e.target;if(t.name==='shark-level'){const picked=sharkLevels.find(l=>l.id===t.value);if(picked)sharkLevel=picked;return;}if(t.dataset.mathUnit){if(t.checked)mathUnitSet.add(t.dataset.mathUnit);else mathUnitSet.delete(t.dataset.mathUnit);database?.putSettings({mathUnits:[...mathUnitSet]}).catch(()=>{});return;}
  if(t.id==='math-format'){mathFormat=t.value;showPlay();return;}
  if(t.dataset.audio){const key=t.dataset.audio;settings[key]=t.type==='checkbox'?t.checked:t.type==='range'?Number(t.value):t.value;configureAudio(settings);database?.putSettings({[key]:settings[key]}).catch(()=>{});}
  if(t.name==='input'||t.name==='script'){settings[t.name]=t.value;ready=apple();main.querySelector('#try').value='';main.querySelector('#test-msg').textContent=baseTryHelp+(settings.input==='roma'?' '+romanHelp:'');database?.putSettings({[t.name]:t.value}).catch(()=>{});}

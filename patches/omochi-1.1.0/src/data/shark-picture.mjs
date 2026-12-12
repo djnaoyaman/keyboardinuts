@@ -25,3 +25,23 @@ const makePool=(rows,scope,dataVersion)=>Object.freeze(rows.map(([slug,displayNa
 
 export const sharkPicturePool=makePool(data,SHARK_PICTURE_SCOPE,'shark-beginner-art-v1');
 export const sharkStarterPool=makePool(data.slice(0,SHARK_STARTER_COUNT),SHARK_STARTER_SCOPE,'shark-starter-art-v1');
+
+export const SHARK_MEDIUM_SCOPE='shark-intermediate-v1';
+const intermediate=[
+ ['sand-tiger-shark','シロワニ','しろわに','口から細長い歯がのぞき、背びれは二枚とも同じくらいの大きさです。','口を少し開けただけでも、針のような歯がのぞきます。背びれが二枚とも大きいのも目印。'],
+ ['shortfin-mako','アオザメ','あおざめ','口先がとがり、背中は青く光るような色で、尾は三日月の形をしています。','とがった口先と、ずんぐりしていない体に注目。尾びれの上下は同じくらいに伸びます。'],
+ ['blue-shark','ヨシキリザメ','よしきりざめ','細長く青い体から、細くて長い胸びれが弓のように伸びます。','アオザメと比べてみよう。ヨシキリザメは体が細く、胸びれがずっと長く伸びます。'],
+ ['bull-shark','オオメジロザメ','おおめじろざめ','体が太く、短い口先は丸く、背びれの一枚目は大きく立っています。','とがっていない、短く丸い口先が目印。がっしりした体を横から見比べてみよう。'],
+ ['zebra-shark','トラフザメ','とらふざめ','黄土色の体に黒い点が散らばり、尾びれがとても長く伸びます。','絵は成魚。子どものころのしま模様は、成長すると黒い点の模様に変わります。'],
+ ['greenland-shark','ニシオンデンザメ','にしおんでんざめ','灰褐色の太い体に、二枚の小さな背びれがあります。口先は丸みがあります。','体の大きさに比べて、目も背びれも小さいサメです。冷たい北の海にすみます。'],
+ ['common-thresher-shark','マオナガ','まおなが','尾びれの上半分が、むちのように長く曲がっています。','尾びれの上側は、尾を除いた体の長さに近いほど長くなります。'],
+ ['blacktip-reef-shark','ツマグロ','つまぐろ','背びれの先が黒く、その下に明るいふちがあり、尾びれの下側の先も黒いです。','背びれと尾びれの先の黒に注目。ネムリブカでは目立つ部分が白なので、絵で比べられます。'],
+ ['whitetip-reef-shark','ネムリブカ','ねむりぶか','灰色の体で、背びれと尾びれの上側の先が白く光るように見えます。','一枚目の背びれと、尾びれの上の先の白が目印。海底で体を休める姿も見られます。'],
+ ['lemon-shark','レモンザメ','れもんざめ','少しくすんだ黄褐色の体で、大きさの近い背びれが二枚あります。','二枚の背びれは大きさがよく似ています。背中は黄色がかった茶色やオリーブ色です。']
+];
+export const sharkMediumPool=makePool(intermediate,SHARK_MEDIUM_SCOPE,'shark-intermediate-art-v1');
+export const sharkLevels=Object.freeze([
+ Object.freeze({id:'beginner',label:'初級',scope:SHARK_PICTURE_SCOPE,pool:sharkPicturePool}),
+ Object.freeze({id:'intermediate',label:'中級',scope:SHARK_MEDIUM_SCOPE,pool:sharkMediumPool})
+]);
+export const sharkLevelFromScope=scope=>sharkLevels.find(l=>l.scope===scope)??null;
