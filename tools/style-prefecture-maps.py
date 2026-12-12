@@ -1,7 +1,7 @@
 """Apply the same atlas palette to the 47 released MLIT outline images.
 Input: the extracted keyboardinuts-static.zip/assets/maps directory.
 Output: patches/omochi-1.1.0/assets/maps, or another directory for inspection.
-No projection, coordinates, geometry, or inset viewBox are changed.
+The viewport trims blank margins. No projection, coordinates, geometry, or inset placement are changed.
 """
 import argparse, hashlib, json, re
 from pathlib import Path
@@ -20,6 +20,21 @@ def geometry(s):
     col = s.split('fill-rule="evenodd"',1)[1]
     return dict(land=re.findall(r'<path\s+d="([^"]+)"',col),
                 inset=re.findall(r'<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"',s))
+def crop_viewport(g):
+    # Scope to original polygons and every inset frame, not styling or labels.
+    pairs=[(float(x),float(y)) for path in g['land'] for x,y in
+           re.findall(r'(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)',path)]
+    for x,y,w,h in g['inset']:
+        x,y,w,h=map(float,(x,y,w,h));pairs.extend(((x,y),(x+w,y+h)))
+    lo_x,hi_x=min(x for x,y in pairs),max(x for x,y in pairs)
+    lo_y,hi_y=min(y for x,y in pairs),max(y for x,y in pairs)
+    # Keep the plate aspect ratio; give the outline up to 7 original units around it.
+    w=min(400.0,max(hi_x-lo_x+14,(hi_y-lo_y+14)*400/260))
+    h=w*260/400
+    x=max(0,min(400-w,(lo_x+hi_x-w)/2))
+    y=max(0,min(260-h,(lo_y+hi_y-h)/2))
+    assert x<=lo_x and y<=lo_y and x+w>=hi_x and y+h>=hi_y
+    return f'{x:.4f} {y:.4f} {w:.4f} {h:.4f}'
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('original',type=Path); ap.add_argument('destination',type=Path)
@@ -34,6 +49,7 @@ def main():
         close=s.index('>')+1
         art=s[:close]+DEFS+s[close:]
         art=art.replace(LAND,STYLED).replace('fill="none" stroke="#8B6653" stroke-dasharray="3 3"', 'fill="#fffdf0" stroke="#447f75" stroke-width=".8" stroke-dasharray="3 3"')
+        art=art.replace('viewBox="0 0 400 260"',f'viewBox="{crop_viewport(g)}"',1)
         assert geometry(art)==g
         (a.destination/f.name).write_text(art)
         summary[f.name]=hashlib.sha256(('|'.join(g['land'])+'\n'+'|'.join(','.join(x) for x in g['inset'])).encode()).hexdigest()

@@ -312,10 +312,8 @@ body:is([data-phase="play"],[data-phase="quiz"]) #main > .chrome .logo {
  .prefecture-round .controls{margin-top:.55rem}
 }
 @media(min-width:771px){
- .prefecture-play{width:min(94vw,970px)}
- .prefecture-play .prefecture-round{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
- .prefecture-quiz .prefecture-question{--atlas-height:min(50svh,410px)}
- .prefecture-play .prefecture-question{--atlas-height:clamp(190px,40svh,250px)}
- .prefecture-round .prefecture-question{width:min(100%,calc(var(--atlas-height)*1.53846));justify-self:center}
+ #main > .quiz-shell.prefecture-quiz[aria-labelledby="quiz-title"],.game-shell.prefecture-play{width:min(94vw,1240px)}
+ .prefecture-round{grid-template-columns:minmax(0,1.68fr) minmax(0,1fr)}
+ .prefecture-round .prefecture-question{--atlas-height:clamp(215px,calc(100svh - 255px),450px);width:min(100%,calc(var(--atlas-height)*1.53846));justify-self:center}
  .prefecture-atlas{max-width:100%}
 }

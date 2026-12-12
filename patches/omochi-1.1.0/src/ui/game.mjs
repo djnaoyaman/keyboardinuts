@@ -1,7 +1,7 @@
 import {GRADES,gradeForRun,bestGrade} from '../core/grade.mjs?v=1.2.15';
 import {flagsPool,flagFromId,FLAGS_ID,FLAGS_COUNT} from '../data/flags.mjs?v=1.2.7';
 import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.12';
-import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs?v=1.2.6';
+import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs?v=1.2.18';
 import {store} from '../storage/store.mjs?v=1.2.7';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
 import {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_STARTER_SCOPE,sharkLevels,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.4';
@@ -156,7 +156,7 @@ function runQuiz(again=null){
 }
 const quizTopic=()=>playCourseName(quiz);
 const prefectureHeading='この形はどの都道府県？';
-const prefectureFigure=q=>`<figure class="prefecture-atlas"><div class="prefecture-atlas__window"><img class="prefecture-atlas__map" src="assets/${safe(q.shape)}?v=atlas-1" alt="${safe(q.alt||'都道府県の輪郭')}" width="400" height="260"></div><figcaption><span class="prefecture-atlas__key"><i aria-hidden="true"></i> 都道府県の輪郭</span><span class="prefecture-atlas__north" aria-label="北が上">↑ 北</span></figcaption></figure>`;
+const prefectureFigure=q=>`<figure class="prefecture-atlas"><div class="prefecture-atlas__window"><img class="prefecture-atlas__map" src="assets/${safe(q.shape)}?v=atlas-2" alt="${safe(q.alt||'都道府県の輪郭')}" width="400" height="260"></div><figcaption><span class="prefecture-atlas__key"><i aria-hidden="true"></i> 都道府県の輪郭</span><span class="prefecture-atlas__north" aria-label="北が上">↑ 北</span></figcaption></figure>`;
 function showQuiz(){
  const item=quiz.deck[quiz.index],q=item.question;
  const n=quiz.index+1,total=quiz.deck.length,answered=quiz.chosen!==null,chosen=item.choices[quiz.chosen];
@@ -197,7 +197,7 @@ function nextQuiz(){
  quiz.index++;quiz.chosen=null;
  if(quiz.index<quiz.deck.length){showQuiz();return;}
  const missed=quiz.answers.filter(x=>!x.correct),total=quiz.deck.length,correct=total-missed.length;
- const review=missed.length?`<h2>もう一度、名前と答えを見てみよう</h2><ul class="quiz-review">${missed.map(({item})=>{const q=item.question;return `<li>${q.picture||q.shape?`<img src="assets/${safe(q.picture||q.shape)}${q.shape?'?v=atlas-1':''}" alt="">`:''}<div>${!q.picture&&!q.shape?'<p>'+safe(q.display)+'</p>':''}<strong>${safe(item.correctLabel)}</strong>${q.explanation?'<p>'+safe(q.explanation)+'</p>':''}</div></li>`;}).join('')}</ul>`:'<p>全問正解！</p>';
+ const review=missed.length?`<h2>もう一度、名前と答えを見てみよう</h2><ul class="quiz-review">${missed.map(({item})=>{const q=item.question;return `<li>${q.picture||q.shape?`<img src="assets/${safe(q.picture||q.shape)}${q.shape?'?v=atlas-2':''}" alt="">`:''}<div>${!q.picture&&!q.shape?'<p>'+safe(q.display)+'</p>':''}<strong>${safe(item.correctLabel)}</strong>${q.explanation?'<p>'+safe(q.explanation)+'</p>':''}</div></li>`;}).join('')}</ul>`:'<p>全問正解！</p>';
  setMarkup('quiz-result',top(true)+`<section class="shell card quiz-shell" aria-labelledby="quiz-result-title"><span class="tag">4択クイズ · ${safe(quizTopic())}</span><h1 id="quiz-result-title">クイズの結果</h1><p class="quiz-score"><strong>${correct} / ${total}</strong> 問正解</p><p class="small">4択はれんしゅうです。タイピングの記録・階級・チケットは変わりません。</p>${review}<div class="controls">${missed.length?button('quiz-review','まちがえた問題だけ','primary'):''}${button('quiz-start',quiz.course==='kanji'?'新しい50問':'新しい10問')}${button('prep','コースへ')}${button('home','島へ')}</div>${quiz.course===FLAGS_ID?flagCredits:''}${relatedAfter(quiz.course)}</section>`);
  focusAct(missed.length?'quiz-review':'quiz-start');
 }
@@ -254,7 +254,7 @@ async function start(mode,saved=null,quick=false){
  }
  if(play.course==='pref'||play.course===BIRD_PICTURE_ID||play.course===SHARK_PICTURE_ID||play.course===FLAGS_ID){
   const preflightV=++countVersion; const intended=play.course,originPhase=phase;starting=true;const msg=document.querySelector('#test-msg');if(msg)msg.textContent=play.course==='pref'?'地図を読み込んでいます。':'図鑑の絵を読み込んでいます。';
-  let timer;try{await Promise.race([Promise.all(play.questions.map(q=>{const i=new Image();i.src='assets/'+(q.shape||q.picture)+(q.shape?'?v=atlas-1':'');return i.decode();})),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),12000);})]);}
+  let timer;try{await Promise.race([Promise.all(play.questions.map(q=>{const i=new Image();i.src='assets/'+(q.shape||q.picture)+(q.shape?'?v=atlas-2':'');return i.decode();})),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),12000);})]);}
   catch{if(preflightV===countVersion&&phase===originPhase){const error='問題の絵を読み込めませんでした。接続を確かめてもう一度ためしてください。';if(msg)msg.textContent=error;else pausedError(error);}return;}finally{clearTimeout(timer);starting=false;}
   if(preflightV!==countVersion||selected!==intended||phase!==originPhase||!['prep','home',...(saved?['saved']:[])].includes(phase))return;
  }
@@ -364,7 +364,7 @@ function setting(){
  <section class="desk-panel setting-music"><h2><span aria-hidden="true">♪</span> 音楽</h2>
  <label class="desk-select"><span>島の曲</span><select data-audio="bgmIsland">${bgChoices(settings.bgmIsland||'bgm-01')}</select></label>
  <label class="desk-select"><span>あそぶときの曲</span><select data-audio="bgmPlay">${bgChoices(settings.bgmPlay||'bgm-04')}</select></label>
- ${volume('bgm','音楽の音量',settings.bgm??.34)}${toggle('音楽を止める','data-audio="muteMusic"',settings.muteMusic)}</section>
+ ${volume('bgm','音楽の音量',settings.bgm??.34)}${toggle('音楽を止める','data-audio="muteMusic"',settings.muteMusic)}<p class="small"><a href="assets/audio/arrangement-notes.md">8bit BGMについて</a></p></section>
  <section class="desk-panel setting-effects"><h2><span aria-hidden="true">✦</span> 効果音</h2>
  <p class="small">正解したときや、キーを打つときの音です。</p>
  ${volume('sfx','効果音の音量',settings.sfx??.40)}${toggle('効果音を止める','data-audio="muteEffects"',settings.muteEffects)}${toggle('打つ音を鳴らす','data-audio="keyEffects"',settings.keyEffects!==false)}</section>

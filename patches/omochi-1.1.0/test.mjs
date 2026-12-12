@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.16'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.18'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -216,7 +216,7 @@ assert(chooseSrc.includes("correct?'sfx-correct':'sfx-quiz-retry'"));
 assert(game.includes("if(!t.startsWith('quiz-choice-')){void allowAudio();sfx('sfx-menu');}"));
 assert(game.includes("chooseQuiz(Number(e.key)-1)"));
 assert(game.includes("sfx('sfx-incorrect');play.errors++"));
-assert(readFileSync(resolve(root,'src/audio/engine.mjs'),'utf8').includes('manifest.json?v=1.2.6'));
+assert(readFileSync(resolve(root,'src/audio/engine.mjs'),'utf8').includes('manifest.json?v=1.2.18'));
 console.log('Quiz audio: guarded per-answer feedback, no simultaneous menu cue, preserved typing error, 230 ms two-pulse buzzer integrity verified.');
 
 const flagCreditsJson=JSON.parse(readFileSync(resolve(root,'assets/flags/credits.json'),'utf8'));
@@ -288,7 +288,7 @@ for(const [i,route] of ['index.html',...courseSlugs.map(s=>'courses/'+s+'/index.
  assert(html.includes('rel="mask-icon"')&&html.includes('share-launch.mjs?v=1.2.10'));
  assert(html.includes('Content-Security-Policy'));
  assert.equal((html.match(/href="\/#project-keyboardinuts"/g)||[]).length,1,route);
- assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.16'),route);
+ assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.18'),route);
  assert.equal(get('og:image:width'),'1200');assert.equal(get('og:image:height'),'630');
  assert(readFileSync(resolve(root,new URL(img).pathname.replace('/keyboardinuts/',''))).length>15000);
  const j=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
@@ -340,14 +340,43 @@ for(const q of prefectures){
  const artwork=readFileSync(resolve(root,'assets',q.shape),'utf8');
  const [,,mapName]=q.shape.match(/^(maps)\/(shape-\d\d\.svg)$/);
  const parts=artwork.split('data-atlas-land="1"');assert.equal(parts.length,2);
- assert(artwork.includes('viewBox="0 0 400 260"'));
+ const viewport=artwork.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
+ const [x,y,w,h]=viewport;
+ assert(x>=0&&y>=0&&x+w<=400.001&&y+h<=260.001);
+ assert.ok(Math.abs(w/h-400/260)<.0001);
  assert(parts[1].includes('fill-rule="evenodd"')&&parts[1].includes('fill="url(#land)"'));
  assert(!artwork.includes(q.name)&&!artwork.includes(q.answer));
  const land=[...parts[1].matchAll(/<path\s+d="([^"]+)"/g)].map(m=>m[1]);
  const inset=[...artwork.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)].map(m=>m.slice(1).join(','));
  assert(land.length>0);
+ const outlinePairs=land.flatMap(path=>[...path.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)].map(m=>[Number(m[1]),Number(m[2])]));
+ for(const d of inset){
+  const [a,b,c,z]=d.split(',').map(Number);outlinePairs.push([a,b],[a+c,b+z]);
+ }
+ for(const [a,b] of outlinePairs)assert(a>=x-.01&&b>=y-.01&&a<=x+w+.01&&b<=y+h+.01,q.id);
  assert.equal(createHash('sha256').update(land.join('|')+'\n'+inset.join('|')).digest('hex'),outlineHashes[mapName],q.id);
  assert.equal(checkReading(q.answer,q).ok,true);
 }
 assert(game.includes('const prefectureFigure=')&&game.includes('prefecture-quiz')&&game.includes('prefecture-play'));
 console.log('47 prefecture source outlines and insets, answer neutrality, shared atlas UI and spellings checked.');
+
+const arcadeMusic=fxManifest.assets.filter(a=>a.kind==='bgm'||a.kind==='jingle');
+assert.equal(arcadeMusic.filter(a=>a.kind==='bgm').length,13);
+assert.equal(arcadeMusic.filter(a=>a.kind==='jingle').length,1);
+assert.equal(fxManifest.assets.filter(a=>a.kind==='sfx').length,8);
+assert.equal(fxManifest.defaultIsland,'bgm-01');
+assert.equal(fxManifest.defaultPlay,'bgm-04');
+for(const a of arcadeMusic){
+ const bytes=readFileSync(resolve(root,a.src.split('?')[0]));
+ assert.equal(bytes.length,a.bytes);
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);
+ assert.equal(a.sampleRate,32000);assert(a.peakDbfs<0);
+ if(a.kind==='bgm'){
+  assert.equal(bytes.toString('ascii',0,4),'fLaC');
+  assert.equal(a.loop.endFrameExclusive,a.frames);
+  assert.equal(a.loop.seamDeltaLsb,0);
+ }else assert.equal(bytes.toString('ascii',0,4),'RIFF');
+}
+assert(game.includes('assets/audio/arrangement-notes.md'));
+assert(arcadeMusic.every(a=>a.melodySource.startsWith('Original composition')));
+console.log('Classic-free arcade BGM 13 tracks plus launch cue, hashes, seamless-loop endpoints, and fixed effect routing checked.');
