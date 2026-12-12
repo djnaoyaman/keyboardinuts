@@ -16,9 +16,9 @@ const data=[
  ['basking-shark','ウバザメ','うばざめ','とても大きな口を開け、頭の後ろには長いえらの切れ目が並びます。','大きく口を開けて泳ぎ、水の中の小さな生き物をこし取ります。頭を囲むほど長いえらも目印。'],
  ['japanese-bullhead-shark','ネコザメ','ねこざめ','丸みのある頭と、茶色い体に濃い帯があります。二枚の背びれが見えます。','丸い頭の上に目があり、二枚の背びれの前には短いとげがあります。']
 ];
-const makePool=(rows,scope,dataVersion)=>Object.freeze(rows.map(([slug,displayName,answer,alt,explanation])=>Object.freeze({
+const makePool=(rows,scope,dataVersion)=>Object.freeze(rows.map(([slug,displayName,answer,alt,explanation,aliases=[]])=>Object.freeze({
  id:'shark-'+slug,display:'このサメの名前は？',picture:'sharks/'+slug+'.webp',
- displayName,answer,alternatives:Object.freeze([]),alt,explanation,course:SHARK_PICTURE_ID,
+ displayName,answer,alternatives:Object.freeze(aliases),alt,explanation,course:SHARK_PICTURE_ID,
  scope,difficulty:'standard',answerChars:countReading(answer),
  ruleVersion:RULE_VERSION,dataVersion
 })));
@@ -40,8 +40,24 @@ const intermediate=[
  ['lemon-shark','レモンザメ','れもんざめ','少しくすんだ黄褐色の体で、大きさの近い背びれが二枚あります。','二枚の背びれは大きさがよく似ています。背中は黄色がかった茶色やオリーブ色です。']
 ];
 export const sharkMediumPool=makePool(intermediate,SHARK_MEDIUM_SCOPE,'shark-intermediate-art-v1');
+
+export const SHARK_ADVANCED_SCOPE='shark-advanced-v1';
+const advanced=[
+ ['brownbanded-bamboo-shark','イヌザメ','いぬざめ','細長い体に白っぽい色と濃い色の太いしまが交互に並びます。','この絵は子どもの姿です。白と黒っぽいしまは、成長すると目立たなくなります。'],
+ ['banded-houndshark','ドチザメ','どちざめ','灰色がかった茶色の体に、うすい帯と小さな黒い点があります。','小さいときは、背中から側面にかかる帯と黒い点が目印。大きくなると模様はうすくなります。'],
+ ['starspotted-smoothhound','ホシザメ','ほしざめ','細長い灰色の背中に、小さな白い点がいくつも散らばっています。','灰色がかった背中の小さな白い点を探してみよう。ドチザメの黒い点とは逆です。'],
+ ['japanese-angelshark','カスザメ','かすざめ','ひらたい体の左右に、翼のような大きな胸びれがあります。尾びれの手前に二枚の背びれがあります。','エイのように見えますが、胸びれと頭の間に切れこみがあります。おもに海底で暮らすサメです。'],
+ ['japanese-wobbegong','オオセ','おおせ','ひらたい頭の口のふちに、細く枝分かれした飾りのような部分があります。','口のまわりのひらひらは皮弁といいます。岩や砂にまぎれるような、体の複雑な模様も目印です。'],
+ ['japanese-swellshark','ナヌカザメ','なぬかざめ','頭が丸く、明るい茶色の体に大きな黒っぽいまだら模様があります。','絵は成魚。小さいときの横じまは、成長すると黒っぽい斑点やまだら模様に変わります。'],
+ ['bluntnose-sixgill-shark','カグラザメ','かぐらざめ','大きくて太い体で、えらの切れ目が並び、背びれは尾の近くに一枚だけあります。','えらの切れ目は左右に六つずつ。背びれが体の後ろに一枚だけなのも目印です。'],
+ ['sandbar-shark','メジロザメ','めじろざめ','胸びれのすぐ上あたりに、とても高くて三角形の背びれがあります。','一枚目の背びれが高く、胸びれの付け根に近い位置から立ち上がります。別名はヤジブカです。',['やじぶか']],
+ ['oceanic-whitetip-shark','ヨゴレ','よごれ','長く丸みのある胸びれと、丸い背びれの先が白く見えます。','ネムリブカもひれの先が白いけれど、このサメは胸びれがずっと長く、先が丸いのが目印。'],
+ ['cookiecutter-shark','ダルマザメ','だるまざめ','小さく細長い茶色の体で、えらの近くに濃い色の帯があります。背びれは後ろに二枚あります。','えらのあたりを首輪のように囲む暗い帯に注目。背びれはどちらも尾に近い位置です。']
+];
+export const sharkAdvancedPool=makePool(advanced,SHARK_ADVANCED_SCOPE,'shark-advanced-art-v1');
 export const sharkLevels=Object.freeze([
  Object.freeze({id:'beginner',label:'初級',scope:SHARK_PICTURE_SCOPE,pool:sharkPicturePool}),
- Object.freeze({id:'intermediate',label:'中級',scope:SHARK_MEDIUM_SCOPE,pool:sharkMediumPool})
+ Object.freeze({id:'intermediate',label:'中級',scope:SHARK_MEDIUM_SCOPE,pool:sharkMediumPool}),
+ Object.freeze({id:'advanced',label:'上級',scope:SHARK_ADVANCED_SCOPE,pool:sharkAdvancedPool})
 ]);
 export const sharkLevelFromScope=scope=>sharkLevels.find(l=>l.scope===scope)??null;

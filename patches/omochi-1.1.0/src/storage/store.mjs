@@ -1,5 +1,5 @@
 import {MATH_FORMATS,MATH_UNITS} from '../data/math.mjs';
-import {SHARK_STARTER_SCOPE,SHARK_STARTER_COUNT,SHARK_PICTURE_COUNT,sharkLevels,sharkStarterPool,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.2';
+import {SHARK_STARTER_SCOPE,SHARK_STARTER_COUNT,SHARK_PICTURE_COUNT,sharkLevels,sharkStarterPool,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.4';
 import {rankList,recordKey,resultRule,score10} from '../core/model.mjs';
 export const BACKUP_ID='djnaoyaman.keyboardinuts';
 export const DB_NAME=BACKUP_ID+'.state';

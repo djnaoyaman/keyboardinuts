@@ -158,6 +158,76 @@
       "scientific": "Negaprion brevirostris",
       "identificationSource": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/lemon-shark/",
       "sha256": "6f32ed90042797fc700b1149aca45d7d29695a203914424cd118fca61b6f1d41"
+    },
+    {
+      "id": "brownbanded-bamboo-shark",
+      "name": "イヌザメ",
+      "scientific": "Chiloscyllium punctatum",
+      "identificationSource": "https://www.kaiyukan.com/connect/encyclopedia/226.html",
+      "sha256": "36b171af419a15c0f4e8bddc262dbee815b665c834fc239be59b1f6603d81579"
+    },
+    {
+      "id": "banded-houndshark",
+      "name": "ドチザメ",
+      "scientific": "Triakis scyllium",
+      "identificationSource": "https://www.gao-aqua.jp/animal/30155.html",
+      "sha256": "826b0a52ee25d8d6f9f3ebe8f527df2149f94fcba75edf017dd603f860d439e8"
+    },
+    {
+      "id": "starspotted-smoothhound",
+      "name": "ホシザメ",
+      "scientific": "Mustelus manazo",
+      "identificationSource": "https://kamo-kurage.jp/shonaizukan/hoshizame/",
+      "sha256": "f721552712897b9a76bc200cfa23609a777ee88f327a8ad74fc03e56fa8657c8"
+    },
+    {
+      "id": "japanese-angelshark",
+      "name": "カスザメ",
+      "scientific": "Squatina japonica",
+      "identificationSource": "https://www.museum.kagoshima-u.ac.jp/staff/motomura/2018_03_Uchinoura_lowres.pdf#page=40",
+      "sha256": "663028792a0020af15767314c0c77e6229bf4a14c3a43ac6ea9eee1482ca02a6"
+    },
+    {
+      "id": "japanese-wobbegong",
+      "name": "オオセ",
+      "scientific": "Orectolobus japonicus",
+      "identificationSource": "https://www.kaiyukan.com/connect/encyclopedia/227.html",
+      "sha256": "1b3c383e547a380d76e861c77a23e14d125be79f6ad929a742330a3948cb7beb"
+    },
+    {
+      "id": "japanese-swellshark",
+      "name": "ナヌカザメ",
+      "scientific": "Cephaloscyllium umbratile",
+      "identificationSource": "https://churaumi.okinawa/topics/1736310262/",
+      "sha256": "f29454a1d366508bcaf81b225223ca1b1a2e4b6dcc8b620193d710fe8f1eb8c5"
+    },
+    {
+      "id": "bluntnose-sixgill-shark",
+      "name": "カグラザメ",
+      "scientific": "Hexanchus griseus",
+      "identificationSource": "https://www.pref.niigata.lg.jp/site/suisan-kenkyu/mochikomi140213.html",
+      "sha256": "c83feb543cd1316228386e9e7a7588d3df084a92f313e60ce1bb90bb40dd1c21"
+    },
+    {
+      "id": "sandbar-shark",
+      "name": "メジロザメ",
+      "scientific": "Carcharhinus plumbeus",
+      "identificationSource": "https://www.fisheries.noaa.gov/species/sandbar-shark",
+      "sha256": "c9380ee9366636d97b7b770a3a0dcce9ad1fda14bc961d10df021763b0d98800"
+    },
+    {
+      "id": "oceanic-whitetip-shark",
+      "name": "ヨゴレ",
+      "scientific": "Carcharhinus longimanus",
+      "identificationSource": "https://www.fisheries.noaa.gov/species/oceanic-whitetip-shark",
+      "sha256": "5a31b348208781e2d3f6775e9d9dc50c69d6a616082a20c63895a31998eed202"
+    },
+    {
+      "id": "cookiecutter-shark",
+      "name": "ダルマザメ",
+      "scientific": "Isistius brasiliensis",
+      "identificationSource": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/cookiecutter-shark/",
+      "sha256": "91cc90682268319691bf82f336044530ee3c8ae163b73c580b47fd874bbc682a"
     }
   ]
 }

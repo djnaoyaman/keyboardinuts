@@ -1,8 +1,8 @@
 import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.3';
 import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs';
-import {store} from '../storage/store.mjs?v=1.2.2';
+import {store} from '../storage/store.mjs?v=1.2.4';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
-import {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_STARTER_SCOPE,sharkLevels,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.2';
+import {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_STARTER_SCOPE,sharkLevels,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.4';
 import {MATH_UNITS,DEFAULT_MATH_UNITS,MATH_FORMATS,createMathRound,gradeMath} from '../data/math.mjs';
 import {glossaryCandidate} from '../data/glossary.mjs';
 import {prefectures, DATA_VERSION as PREF_VERSION} from '../data/prefectures.mjs';
@@ -18,7 +18,7 @@ const allFacilities=[
 ];
 const available=new Set(['pref','math','kanji','fish','bug','bird','plant',...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[]),...(sharkPicturePool.length>=SHARK_PICTURE_COUNT?[SHARK_PICTURE_ID]:[])]);
 const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',sharkpic:'fish',soon3:'soon'};
-const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}項目。毎回10問、絵を見て名前を打とう。`,sharkpic:'海のサメを、模様や頭、ひれの形から見分けよう。初級・中級の各10種。絵を見て名前を打とう。'};
+const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}項目。毎回10問、絵を見て名前を打とう。`,sharkpic:'海のサメを、模様や頭、ひれの形から見分けよう。初級・中級・上級の各10種。絵を見て名前を打とう。'};
 const miniIsland=(i,n)=>{const theta=i/n*2*Math.PI-Math.PI/2;return `<div class="mini-island" aria-hidden="true"><img src="assets/island-terrain.webp" alt=""><span style="left:${50+34*Math.cos(theta)}%;top:${50+30*Math.sin(theta)}%"></span></div>`;};
 const courseName=id=>allFacilities.find(x=>x[0]===id)?.[1]||id;
 const poolFor=id=>id==='pref'?prefectures.map(q=>({...q,scope:'jp-47',dataVersion:PREF_VERSION})):id==='fish'?fish:id===BIRD_PICTURE_ID?birdPicturePool:id===SHARK_PICTURE_ID?sharkPicturePool:glossaryCandidate.filter(q=>q.course===id);
