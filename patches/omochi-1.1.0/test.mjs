@@ -42,14 +42,17 @@ for(const q of birdPicturePool){
 }
 console.log('36 source illustrations, readings, hashes and 100 unique 10-question samples checked.');
 
-const {sharkPicturePool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_PICTURE_SCOPE}=await src('src/data/shark-picture.mjs');
+const {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_PICTURE_SCOPE,SHARK_STARTER_SCOPE}=await src('src/data/shark-picture.mjs');
 const {resultRule}=await src('src/core/model.mjs');
 const sharkArt=JSON.parse(readFileSync(resolve(root,'assets/sharks/credits.json'),'utf8')).items;
-assert.equal(SHARK_PICTURE_COUNT,3);
-assert.equal(new Set(sharkPicturePool.map(x=>x.answer)).size,3);
-assert.equal(new Set(sharkPicturePool.map(x=>x.id)).size,3);
-assert.equal(sharkArt.length,3);
-const roman=['jinbeezame','hohojirozame','akashumokuzame'];
+assert.equal(SHARK_PICTURE_COUNT,10);
+assert.equal(sharkStarterPool.length,3);
+assert(sharkStarterPool.every(q=>q.scope===SHARK_STARTER_SCOPE));
+assert.deepEqual(sharkStarterPool.map(q=>q.id),sharkPicturePool.slice(0,3).map(q=>q.id));
+assert.equal(new Set(sharkPicturePool.map(x=>x.answer)).size,10);
+assert.equal(new Set(sharkPicturePool.map(x=>x.id)).size,10);
+assert.equal(sharkArt.length,10);
+const roman=['jinbeezame','hohojirozame','akashumokuzame','nokogirizame','itachizame','megamausuzame','rabuka','mitsukurizame','ubazame','nekozame'];
 for(const [i,q] of sharkPicturePool.entries()){
  const c=sharkArt[i],bytes=readFileSync(resolve(root,'assets',q.picture));
  assert.equal(q.course,SHARK_PICTURE_ID);
@@ -58,14 +61,19 @@ for(const [i,q] of sharkPicturePool.entries()){
  assert.equal(q.answerChars,countReading(q.answer));
  assert.equal(romanResolve(roman[i],{finish:true}).kana,q.answer);
  assert.equal(checkReading(q.answer,q).ok,true);
- assert.equal(checkReading(sharkPicturePool[(i+1)%3].answer,q).ok,false);
+ assert.equal(checkReading(sharkPicturePool[(i+1)%10].answer,q).ok,false);
  assert(!q.alt.includes(q.displayName)&&!q.alt.includes(q.answer));
  assert.equal(bytes.toString('ascii',8,12),'WEBP');
  assert.equal(createHash('sha256').update(bytes).digest('hex'),c.sha256);
 }
-for(let i=0;i<100;i++)assert.equal(new Set(draw(sharkPicturePool,3,random).map(q=>q.id)).size,3);
+for(let i=0;i<100;i++){assert.equal(new Set(draw(sharkPicturePool,10,random).map(q=>q.id)).size,10);assert.equal(new Set(draw(sharkStarterPool,3,random).map(q=>q.id)).size,3);}
 assert.equal(resultRule({mode:'practice',previous:null,score:99999}).right,false);
 const game=readFileSync(resolve(root,'src/ui/game.mjs'),'utf8');
-assert(game.includes("if(sharkPreview())mode='practice';"));
+assert(game.includes("if(quick&&sharkCourse())mode='practice';"));
 assert(game.includes("SHARK_PICTURE_ID,'サメの絵あて'"));
-console.log('3 shark images, exact romaji, no duplicate questions and practice-only ticket policy checked.');
+const newStorage=readFileSync(resolve(root,'src/storage/store.mjs'),'utf8');
+assert(newStorage.includes("r.questionCount===questionCountFor(r)"));
+assert(newStorage.includes("SHARK_STARTER_COUNT:r.scope===SHARK_PICTURE_SCOPE?SHARK_PICTURE_COUNT"));
+assert(newStorage.includes("if(quickShark(r)||active?.mode"));
+assert.equal(resultRule({mode:'normal',previous:null,score:99999}).right,true);
+console.log('10 shark images, exact romaji, two compatible round lengths, no duplicate questions and separate ticket rules checked.');
