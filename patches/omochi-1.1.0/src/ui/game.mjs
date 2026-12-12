@@ -49,7 +49,7 @@ function flagMiniMap(q){
  const f=flagFromId(q?.id);
  if(!f)return '';
  const x=100*(f.lon+180)/360,y=100*(85-f.lat)/145;
- return `<figure class="flag-world"><div class="flag-world-plot"><img src="assets/flags/world-land.svg" alt="世界の陸地"><span aria-hidden="true" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"></span></div><figcaption><strong>${safe(f.displayName)}</strong> · ${safe(f.region)} <small>● おおよその場所</small></figcaption></figure>`;
+ return `<figure class="flag-world"><div class="flag-world-plot"><img src="assets/flags/world-land.svg" width="720" height="290" alt="世界の陸地"><span aria-hidden="true" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%"></span></div><figcaption><strong>${safe(f.displayName)}</strong> · ${safe(f.region)} <small>● おおよその場所</small></figcaption></figure>`;
 }
 const relatedWorks=Object.freeze([
  ['road','ROAD TALK','パパの旅と英語','https://djnaoyaman.github.io/bpc-site/','assets/flag-course.svg'],
@@ -144,7 +144,17 @@ function showQuiz(){
  <progress class="progress" aria-label="クイズの進みぐあい" value="${quiz.index+Number(answered)}" max="${total}"></progress><h1 id="quiz-title" tabindex="-1">${prompt}</h1>${visual}
  <div class="quiz-choices" role="group" aria-label="4つの答え">${choiceHtml}</div>${verdict}
  <div class="controls">${answered?button('quiz-next',n===total?'結果を見る':'次の問題','primary'):''}${button('prep','もどる')}</div></section>`);
- if(answered){if(q.course===FLAGS_ID)main.querySelector('#quiz-feedback')?.scrollIntoView({block:'nearest'});focusAct('quiz-next');}else main.querySelector('#quiz-title')?.focus();
+ if(answered){
+  const next=getAct('quiz-next');
+  if(next){
+   const bottom=next.getBoundingClientRect().bottom;
+   if(bottom>window.innerHeight-8)window.scrollBy({top:bottom-window.innerHeight+12,behavior:'instant'});
+  }
+  focusAct('quiz-next');
+ }else{
+  window.scrollTo({top:0,behavior:'instant'});
+  main.querySelector('#quiz-title')?.focus({preventScroll:true});
+ }
 }
 function chooseQuiz(i){
  if(phase!=='quiz'||quiz.chosen!==null||!Number.isInteger(i)||i<0||i>3)return;

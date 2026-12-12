@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.13'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.14'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -288,7 +288,7 @@ for(const [i,route] of ['index.html',...courseSlugs.map(s=>'courses/'+s+'/index.
  assert(html.includes('rel="mask-icon"')&&html.includes('share-launch.mjs?v=1.2.10'));
  assert(html.includes('Content-Security-Policy'));
  assert.equal((html.match(/href="\/#project-keyboardinuts"/g)||[]).length,1,route);
- assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.11'),route);
+ assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.14'),route);
  assert.equal(get('og:image:width'),'1200');assert.equal(get('og:image:height'),'630');
  assert(readFileSync(resolve(root,new URL(img).pathname.replace('/keyboardinuts/',''))).length>15000);
  const j=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);

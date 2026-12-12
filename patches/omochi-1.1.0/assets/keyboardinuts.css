@@ -194,3 +194,77 @@ body[data-phase]:not([data-phase="title"]):not([data-phase="home"]):not([data-ph
 .launch-mina-credit{display:none;width:min(92vw,62rem);margin:.3rem auto 1.15rem;padding-bottom:env(safe-area-inset-bottom,0px);text-align:center}
 body[data-phase="result"] .launch-mina-credit,body[data-phase="quiz-result"] .launch-mina-credit{display:block}
 .launch-mina-credit a{display:inline-flex;align-items:center;gap:.35rem;padding:.65rem .55rem;min-height:44px;color:#58321e;font-size:.94rem;text-decoration:underline;text-underline-offset:.22em}
+
+/* Play and quiz cards follow the usable browser window, including short PC windows. */
+body:is([data-phase="play"],[data-phase="quiz"]) #main > .chrome {
+  min-height: 0;
+  height: clamp(44px, 9svh, 90px);
+  padding-block: .3rem;
+}
+body:is([data-phase="play"],[data-phase="quiz"]) #main > .chrome .logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+:is(.game-shell, #main > .quiz-shell[aria-labelledby="quiz-title"]) {
+  min-width: 0;
+  max-width: calc(100% - 1rem);
+  margin-block: clamp(.4rem, 1.5svh, 1.05rem);
+  overflow-wrap: anywhere;
+}
+#main > .quiz-shell[aria-labelledby="quiz-title"] {
+  max-width: min(840px, calc(100% - 1rem));
+}
+.game-shell .problem {grid-template-columns: minmax(0, 1fr); text-align: center}
+.game-shell .math-fields {grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+.game-shell :is(.math-fields label,.answer), .quiz-choices .quiz-choice > span:nth-child(2) {min-width: 0}
+.quiz-choices .quiz-number {flex: none}
+.quiz-choices .quiz-mark {flex: none}
+
+@media (min-width: 601px) and (max-height: 760px) {
+  :is(.game-shell, #main > .quiz-shell[aria-labelledby="quiz-title"]) {padding: .85rem 1.1rem}
+  .game-shell .tag, .quiz-top .tag {margin-bottom: .15rem}
+  :is(.game-shell,.quiz-shell[aria-labelledby="quiz-title"]) .progress {display: block; margin: .22rem 0 .4rem}
+  .game-shell .problem {min-height: clamp(48px, 12svh, 88px); font-size: clamp(2rem, 6.1svh, 4.5rem)}
+  .game-shell .problem > img {max-height: min(20svh, 125px)}
+  .game-shell .problem .bird-picture img {max-height: min(31svh, 225px)}
+  .game-shell .problem .flag-picture img {max-height: min(26svh, 180px)}
+  .game-shell .bird-picture figcaption {margin: .28rem auto .15rem; font-size: clamp(1rem, 2.8svh, 1.35rem)}
+  .game-shell .question-context[aria-hidden="true"] {display: none}
+  .game-shell .question-context {margin: .15rem 0 .35rem}
+  .game-shell .answer-wrap {min-height: 0}
+  .game-shell .answer {min-height: 50px; font-size: clamp(1.45rem, 4.25svh, 2.25rem)}
+  .game-shell :is(.answers-help,.prompt) {margin-bottom: .25rem}
+  .game-shell :is(.answer,.math-fields) + .prompt {margin-top: .3rem}
+  .quiz-shell[aria-labelledby="quiz-title"] h1 {margin: .35rem 0 .42rem}
+  .quiz-art {margin-bottom: .48rem}
+  .quiz-art img {max-height: min(27svh, 190px)}
+  .quiz-map img {height: min(25svh, 175px)}
+  .quiz-art.flag-picture img {max-height: min(26svh, 165px)}
+  .quiz-shell:has(.quiz-feedback) .quiz-art img {max-height: min(20svh, 132px)}
+  .quiz-shell:has(.quiz-feedback) .quiz-art.flag-picture img {max-height: min(17svh, 105px)}
+  .quiz-choices {gap: .45rem}
+  .quiz-choices .quiz-choice {min-height: 44px; padding-block: .28rem}
+  .quiz-word {margin: .35rem auto .5rem}
+  .quiz-feedback, .quiz-keys {margin: .45rem 0}
+  .quiz-feedback {padding: .35rem .65rem}
+  .quiz-feedback p {font-size: 1rem; line-height: 1.4}
+  .quiz-feedback .flag-world {width: min(100%, 12.5rem)}
+  .quiz-feedback .flag-world figcaption {margin-top: .16rem; gap: .2rem}
+  :is(.game-shell,.quiz-shell[aria-labelledby="quiz-title"]) .controls {margin-top: .55rem; gap: .5rem}
+  :is(.game-shell,.quiz-shell[aria-labelledby="quiz-title"]) .controls .btn {min-height: 44px; padding-block: .32rem}
+}
+@media (min-width: 601px) and (max-height: 580px) {
+  .game-shell .problem .bird-picture img {max-height: 27svh}
+  .quiz-art img, .quiz-art.flag-picture img {max-height: 22svh}
+  .quiz-shell:has(.quiz-feedback) .quiz-art img, .quiz-shell:has(.quiz-feedback) .quiz-art.flag-picture img {max-height: 15svh}
+  .quiz-feedback .flag-world {width: min(100%, 9rem)}
+  .quiz-shell[aria-labelledby="quiz-title"] {margin-top: .35rem; padding-block: .62rem}
+  .quiz-shell[aria-labelledby="quiz-title"] .controls {margin-top: .35rem}
+}
+/* On narrow windows, let the page scroll naturally instead of clipping the controls. */
+@media (max-width: 600px) {
+  .game-shell .problem {font-size: clamp(2rem, 9vw, 3.5rem)}
+  .quiz-choices .quiz-mark {display: none}
+}
