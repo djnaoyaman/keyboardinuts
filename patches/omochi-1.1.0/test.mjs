@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.12'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.13'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -136,6 +136,7 @@ assert.equal(kanjiReachable.size,642);
 const fiftyA=buildQuizDeck({course:'kanji',pool:kanjiBank,random});
 const fiftyB=buildQuizDeck({course:'kanji',pool:kanjiBank,random});
 assert.notDeepEqual(fiftyA.map(x=>x.question.id),fiftyB.map(x=>x.question.id));
+assert(game.includes("button('quiz-start',quiz.course==='kanji'?'新しい50問':'新しい10問')"));
 assert.deepEqual(quota(fiftyA.map(x=>x.question)),kanjiQuota.map(q=>q[3]));
 console.log('Kanji: 642 official grade targets, complete seeded reachability, grade-balanced random 50 with no repeats, hints in scope.');
 const {createMathRound,MATH_UNITS,gradeMath}=await src('src/data/math.mjs');

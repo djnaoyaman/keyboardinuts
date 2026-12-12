@@ -10,7 +10,7 @@ P=Path(__file__).resolve().parents[1]/'patches/omochi-1.1.0'
 SRC=Path(sys.argv[1])
 ROOT='https://djnaoyaman.github.io/keyboardinuts/'
 SITE='すいのキーボードーナッツ'
-EDITION='1.2.12'
+EDITION='1.2.13'
 STYLE_EDITION='1.2.11'
 THEMES=[
  ('pref','prefectures','都道府県','地図のかたちから47都道府県を覚えよう。','都道府県の輪郭を見て名前を答えるコース。47都道府県を、タイピングと4択クイズで練習できます。','pref-house.webp','#f8d9b3'),
