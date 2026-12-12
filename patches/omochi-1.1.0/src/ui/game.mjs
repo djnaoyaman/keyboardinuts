@@ -71,7 +71,7 @@ const apple=()=>({kana:'',pending:''});
 let database,snapshot,phase='home',selected=requestedCourse??'fish',play=null,settings={input:'roma',script:'hiragana',reduced:false},ready=apple(),answer=apple(),lastResult=null,temporaryResult=null;
 let clockLoop=0,lockedEnter=false,lockedEsc=false,composing=false,notice='',readFailure=null,compositionEat=false,countVersion=0,starting=false,previousExplanation='',previousFlag=null;
 const originActive=()=>phase==='play';const elapsed=()=>Math.max(0,(play?.prior||0)+(originActive()?performance.now()-play.segment:0));
-const setMarkup=(next,body)=>{if(starting&&phase!==next)countVersion++;phase=next;document.body.dataset.phase=next;main.innerHTML=body;audioScene(next==='play'?'play':next==='count'?'count':['home','prep','settings','tickets','records'].includes(next)?'island':'silent'); document.body.classList.toggle('reduced',!!settings.reduced);};
+const setMarkup=(next,body)=>{if(starting&&phase!==next)countVersion++;phase=next;document.body.dataset.phase=next;document.body.dataset.activeCourse=next==='prep'?selected:'';main.innerHTML=body;audioScene(next==='play'?'play':next==='count'?'count':['home','prep','settings','tickets','records'].includes(next)?'island':'silent'); document.body.classList.toggle('reduced',!!settings.reduced);};
 const getAct=n=>main.querySelector('[data-act="'+n+'"]');
 const focusAct=n=>getAct(n)?.focus({preventScroll:true});
 const output=()=>main.querySelector('#typed');

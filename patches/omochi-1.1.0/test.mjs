@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.9'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.10'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -240,7 +240,8 @@ const courseSlugs=['prefectures','math','kanji','fish','insects','birds','plants
 const courseIds=['pref','math','kanji','fish','bug','bird','plant','birdpic','sharkpic','flagpic'];
 const manifests=JSON.parse(readFileSync(resolve(root,'manifest.webmanifest'),'utf8'));
 assert.equal(manifests.start_url,'/keyboardinuts/');assert.equal(manifests.scope,'/keyboardinuts/');
-assert.equal(manifests.icons.length,2);
+assert.equal(manifests.icons.length,3);
+assert(manifests.icons.some(x=>x.purpose==='maskable'&&x.sizes==='512x512'));
 for(const item of manifests.icons)assert(readFileSync(resolve(root,item.src.replace('/keyboardinuts/',''))).length>1000);
 const titleSet=new Set(),descSet=new Set(),imageSet=new Set(),urls=[canonBase,...courseSlugs.map(s=>canonBase+'courses/'+s+'/')];
 for(const [i,route] of ['index.html',...courseSlugs.map(s=>'courses/'+s+'/index.html')].entries()){
@@ -251,6 +252,9 @@ for(const [i,route] of ['index.html',...courseSlugs.map(s=>'courses/'+s+'/index.
  assert.equal(get('og:title'),title);assert.equal(get('og:description'),desc);assert.equal(get('og:url'),urls[i]);assert.equal(get('twitter:image'),img);
  assert(html.includes('rel="canonical" href="'+urls[i]+'"'));
  assert.equal(get('robots'),'index,follow,max-image-preview:large');
+ assert.equal(get('referrer'),'strict-origin-when-cross-origin');
+ assert(html.includes('rel="mask-icon"')&&html.includes('share-launch.mjs?v=1.2.10'));
+ assert(html.includes('Content-Security-Policy'));
  assert.equal(get('og:image:width'),'1200');assert.equal(get('og:image:height'),'630');
  assert(readFileSync(resolve(root,new URL(img).pathname.replace('/keyboardinuts/',''))).length>15000);
  const j=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);

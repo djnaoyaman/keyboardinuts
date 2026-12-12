@@ -66,3 +66,5 @@
 - GitHub Pagesのプロジェクトサイトのため、クローラーが参照する正式な robots.txt はホスト直下です。このリポジトリの robots.txt は移設用も兼ねた写しで、ホスト直下は変更しません。
 - GA4・広告・追跡は追加しません。manifest はホーム画面用の情報を提供しますが、オフライン動作は追加していません。
 - 共有画像は既存の公式ロゴ、ゲーム内イラスト、施設絵を使って作成。再生成は `python tools/render-launch-pack.py <展開済み公開ルート>`（Pillow、Inkscape、Noto Sans CJK）。出題・保存・音声は従来のデータを使います。
+
+1.2.10：正規URLの共有・コピーと手動コピーの代替を追加。ホーム画面追加の案内、PNG／Safari固定タブ／Android maskableアイコン、参照元ポリシーと基本CSPを追加。
