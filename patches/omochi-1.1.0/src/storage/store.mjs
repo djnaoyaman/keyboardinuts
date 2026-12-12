@@ -16,18 +16,19 @@ const waitOpen=()=>{
   req.onsuccess=()=>{req.result.onversionchange=()=>req.result.close();res(req.result);};
  });
 };
-const courses=Object.freeze({pref:47,math:20,kanji:50,fish:10,bug:10,bird:10,plant:10,birdpic:10});
+const courses=Object.freeze({pref:47,math:20,kanji:50,fish:10,bug:10,bird:10,plant:10,birdpic:10,sharkpic:3});
 const validFormat=x=>typeof x==='string'&&Object.hasOwn(MATH_FORMATS,x);
 const validUnit=x=>MATH_UNITS.some(u=>u.id===x);
 const positive=(x)=>Number.isSafeInteger(x)&&x>0;
 const nonnegative=(x)=>Number.isSafeInteger(x)&&x>=0;
 const isTimestamp=x=>positive(x)&&x<=8640000000000000;
-const suitsCourse=r=>typeof r.course==='string'&&Object.hasOwn(courses,r.course)&&(['normal','practice'].includes(r.mode))&&(r.course==='math'?r.input==='number':['roma','jis'].includes(r.input));
+const suitsCourse=r=>typeof r.course==='string'&&Object.hasOwn(courses,r.course)&&(['normal','practice'].includes(r.mode))&&(r.course!=='sharkpic'||(r.mode==='practice'&&r.scope==='shark-starter-v1'))&&(r.course==='math'?r.input==='number':['roma','jis'].includes(r.input));
 const string=(v,max=256)=>typeof v==='string'&&v.length<=max;
 const activeQuestionsOK=a=>a.questions.length===courses[a.course]&&a.questions.every(q=>{
  if(!q||!string(q.id,128)||!positive(q.answerChars)||q.answerChars>100)return false;
  if(a.course==='math')return string(q.display)&&validFormat(q.defaultFormat)&&Array.isArray(q.formats)&&q.formats.length<=5&&q.formats.includes(q.defaultFormat)&&q.formats.every(validFormat)&&q.canonical?.format===q.defaultFormat&&Array.isArray(q.canonical.values)&&MATH_FORMATS[q.defaultFormat].fields.length===q.canonical.values.length&&q.canonical.values.every(x=>typeof x==='string'&&/^[0-9]+(?:[.][0-9]+)?$/.test(x));
  if(a.course==='birdpic'&&(!/^birds-omochi\/[a-z0-9-]+\.webp$/.test(q.picture)||!string(q.displayName,80)))return false;
+ if(a.course==='sharkpic'&&(!/^sharks\/(whale-shark|great-white-shark|scalloped-hammerhead)\.webp$/.test(q.picture)||!string(q.displayName,80)))return false;
  if(a.course==='pref'&&!/^maps\/shape-(0[1-9]|[1-3][0-9]|4[0-7])\.svg$/.test(q.shape))return false;
  return (a.course==='pref'||string(q.display))&&typeof q.answer==='string'&&/^[ぁ-ゖー]+$/u.test(q.answer)&&Array.isArray(q.alternatives)&&q.alternatives.every(x=>typeof x==='string'&&/^[ぁ-ゖー]+$/u.test(x));
 });
@@ -93,7 +94,7 @@ export async function store(){
   const same=s.runs.find(x=>x.id===r.id);
   if(same)return {value:same,write:false};
   const active=s.actives.find(a=>a.id===r.id);
-  if(active?.mode==='practice'||active?.usedHint||r.usedHint)r={...r,mode:'practice',practiceReason:active?.practiceReason||r.practiceReason};
+  if(r.course==='sharkpic'||active?.mode==='practice'||active?.usedHint||r.usedHint)r={...r,mode:'practice',practiceReason:active?.practiceReason||r.practiceReason};
   const peers=s.runs.filter(x=>recordKey(x)===recordKey(r));
   const previous=peers.length?Math.max(...peers.map(p=>p.score)):null;
   const feedback=resultRule({mode:r.mode,previous,score:r.score});

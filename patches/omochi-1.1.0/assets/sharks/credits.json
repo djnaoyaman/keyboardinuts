@@ -1,0 +1,44 @@
+{
+  "art": "このゲームのために作った図鑑風イラスト。実写ではありません。承認された三段の見本から各段のみ切り出しました。",
+  "items": [
+    {
+      "id": "whale-shark",
+      "name": "ジンベエザメ",
+      "scientific": "Rhincodon typus",
+      "identificationSource": "https://www.kaiyukan.com/connect/encyclopedia/48.html",
+      "sha256": "f7c2088c1089c2961c580a34a4a205b812e1af812eb8ce0bc566b6f3ee54d047",
+      "crop": [
+        0,
+        0,
+        1024,
+        506
+      ]
+    },
+    {
+      "id": "great-white-shark",
+      "name": "ホホジロザメ",
+      "scientific": "Carcharodon carcharias",
+      "identificationSource": "https://www.fisheries.noaa.gov/species/white-shark",
+      "sha256": "c4858063a27e9257e56152d4f90b3a3c38f0e381f2666f4c3830e2341ba566e8",
+      "crop": [
+        0,
+        524,
+        1024,
+        1013
+      ]
+    },
+    {
+      "id": "scalloped-hammerhead",
+      "name": "アカシュモクザメ",
+      "scientific": "Sphyrna lewini",
+      "identificationSource": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/scalloped-hammerhead/",
+      "sha256": "229dd6051232f959155ebced9cb72a97fdec22cdb769f5d828be401d1b4160fa",
+      "crop": [
+        0,
+        1031,
+        1024,
+        1536
+      ]
+    }
+  ]
+}

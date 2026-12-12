@@ -86,3 +86,7 @@
  .pick-coupon{grid-template-columns:1fr}.desk-panel{padding:.7rem .75rem}
 }
 @media(max-width:410px){.desk-sticker{position:absolute;right:-18px;top:14px;opacity:.30}.desk-lead{max-width:34ch}.coupon h2{font-size:.87rem}.receipt{grid-template-columns:1fr}.coupon-grid{gap:.5rem}}
+
+/* Shark preview: an illustrated aquarium placard on the island. */
+.facility[data-facility=sharkpic] img.shark-map-art{aspect-ratio:2/1;object-fit:cover;border:2px solid #fff9e4;border-radius:.75em;background:#bde4e1;box-shadow:0 2px #1c6670}
+.facility[data-facility=sharkpic] .label{color:#1c4254;background:#f1fffb}

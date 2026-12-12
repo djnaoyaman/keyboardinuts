@@ -1,6 +1,7 @@
 import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs';
-import {store} from '../storage/store.mjs?v=1.1.0';
+import {store} from '../storage/store.mjs?v=1.2.0';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
+import {sharkPicturePool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT} from '../data/shark-picture.mjs?v=1.2.0';
 import {MATH_UNITS,DEFAULT_MATH_UNITS,MATH_FORMATS,createMathRound,gradeMath} from '../data/math.mjs';
 import {glossaryCandidate} from '../data/glossary.mjs';
 import {prefectures, DATA_VERSION as PREF_VERSION} from '../data/prefectures.mjs';
@@ -12,14 +13,14 @@ const main=document.querySelector('#main');
 const allFacilities=[
  ['pref','都道府県',47,29,25],['math','計算',20,49,21],['kanji','漢字の読み',50,68,26],['fish','魚',10,83,41],
  ['bug','虫',10,84,59],['bird','鳥',10,73,73],['plant','植物',10,51,81],
- [BIRD_PICTURE_ID,'鳥の絵あて',BIRD_PICTURE_COUNT,28,74],['soon2','じゅんび中',0,15,57],['soon3','じゅんび中',0,15,42]
+ [BIRD_PICTURE_ID,'鳥の絵あて',BIRD_PICTURE_COUNT,28,74],[SHARK_PICTURE_ID,'サメの絵あて',SHARK_PICTURE_COUNT,15,57],['soon3','じゅんび中',0,15,42]
 ];
-const available=new Set(['pref','math','kanji','fish','bug','bird','plant',...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[])]);
-const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',soon2:'soon',soon3:'soon'};
-const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}種類。毎回10問、絵を見て名前を打とう。`};
+const available=new Set(['pref','math','kanji','fish','bug','bird','plant',...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[]),...(sharkPicturePool.length>=SHARK_PICTURE_COUNT?[SHARK_PICTURE_ID]:[])]);
+const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',sharkpic:'fish',soon3:'soon'};
+const summaries={pref:'輪郭を見て、名前を当てよう。',math:'習った計算から20問。数字を打とう。',kanji:'1年生から4年生までの漢字。言葉ぜんぶの読みを打とう。',fish:'水の中の生き物。漢字の読みを打とう。',bug:'虫へんを中心に、漢字の読みを打とう。',bird:'空や水辺の鳥。名前の読みを打とう。',plant:'花や木の名前を、漢字から読んでみよう。',birdpic:`おもちの文鳥ぐらしとコラボ。庭の鳥図鑑など、全部で${birdPicturePool.length}項目。毎回10問、絵を見て名前を打とう。`,sharkpic:'海のサメを、模様や頭、ひれの形から見分けよう。まずは3種のおためし問題。'};
 const miniIsland=(i,n)=>{const theta=i/n*2*Math.PI-Math.PI/2;return `<div class="mini-island" aria-hidden="true"><img src="assets/island-terrain.webp" alt=""><span style="left:${50+34*Math.cos(theta)}%;top:${50+30*Math.sin(theta)}%"></span></div>`;};
 const courseName=id=>allFacilities.find(x=>x[0]===id)?.[1]||id;
-const poolFor=id=>id==='pref'?prefectures.map(q=>({...q,scope:'jp-47',dataVersion:PREF_VERSION})):id==='fish'?fish:id===BIRD_PICTURE_ID?birdPicturePool:glossaryCandidate.filter(q=>q.course===id);
+const poolFor=id=>id==='pref'?prefectures.map(q=>({...q,scope:'jp-47',dataVersion:PREF_VERSION})):id==='fish'?fish:id===BIRD_PICTURE_ID?birdPicturePool:id===SHARK_PICTURE_ID?sharkPicturePool:glossaryCandidate.filter(q=>q.course===id);
 let mathUnitSet=new Set(DEFAULT_MATH_UNITS),mathFormat=null,mathAnswer={};
 const T=['ママへのおねだりチケット','パパからぎゅっとチケット'];
 const deskTabs=[['settings','せってい'],['records','きろく帳'],['tickets','チケット帳']];
@@ -37,8 +38,11 @@ const showDate=v=>new Intl.DateTimeFormat('ja-JP',{dateStyle:'short'}).format(ne
 const safe=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const button=(a,v,css='')=>`<button type="button" class="btn ${css}" data-act="${a}">${v}</button>`;
 const top=(small=false)=>`<header class="chrome"><img class="logo" src="assets/approved-logo.png" alt="すいのキーボードーナッツ">${small?'':'<div class="tools">'+button('records','きろく')+button('tickets','チケット')+button('settings','せってい')+'</div>'}</header>`;
+const sharkPreview=()=>selected===SHARK_PICTURE_ID;
+const pictureCreature=q=>q.course===SHARK_PICTURE_ID?'サメ':'鳥';
+const requestedCourse=new URLSearchParams(location.search).get('course');
 const apple=()=>({kana:'',pending:''});
-let database,snapshot,phase='home',selected='fish',play=null,settings={input:'roma',script:'hiragana',reduced:false},ready=apple(),answer=apple(),lastResult=null,temporaryResult=null;
+let database,snapshot,phase='home',selected=requestedCourse===SHARK_PICTURE_ID&&available.has(SHARK_PICTURE_ID)?SHARK_PICTURE_ID:'fish',play=null,settings={input:'roma',script:'hiragana',reduced:false},ready=apple(),answer=apple(),lastResult=null,temporaryResult=null;
 let clockLoop=0,lockedEnter=false,lockedEsc=false,composing=false,notice='',readFailure=null,compositionEat=false,countVersion=0,starting=false,previousExplanation='';
 const originActive=()=>phase==='play';const elapsed=()=>Math.max(0,(play?.prior||0)+(originActive()?performance.now()-play.segment:0));
 const setMarkup=(next,body)=>{if(starting&&phase!==next)countVersion++;phase=next;main.innerHTML=body;audioScene(next==='play'?'play':next==='count'?'count':['home','prep','settings','tickets','records'].includes(next)?'island':'silent'); document.body.classList.toggle('reduced',!!settings.reduced);};
@@ -56,6 +60,7 @@ function markPractice(reason){
  play.mode='practice';if(!play.practiceReason)play.practiceReason=reason;
 }
 function ticketMessage(p,right){
+ if(p.course===SHARK_PICTURE_ID)return 'この3問はれんしゅうです。通常の記録とチケットは変わりません。';
  if(right)return 'チケットを1枚えらべます。いま選ばなくても、チケット帳から受け取れます。';
  if(p.right)return 'この回のチケットは受け取り済みです。チケット帳で見られます。';
  if(p.mode==='practice')return (practiceMessages[p.practiceReason]||'この回はれんしゅうです。')+' チケットは「きろくに挑戦」でねらおう。';
@@ -70,17 +75,17 @@ function home(){
  const exhibit=allFacilities.find(r=>r[0]===selected)||allFacilities[3];
  const best=[...(snapshot?.runs||[])].filter(r=>r.course===exhibit[0]&&r.mode==='normal').reduce((x,r)=>x===null||r.score>x?r.score:x,null);
  setMarkup('home',`<div class="map-layout"><div class="island-map" aria-label="ドーナッツ島"><img class="terrain" src="assets/island-terrain.webp" alt="">
- ${allFacilities.map(([id,label,n,x,y])=>`<button class="facility" type="button" data-facility="${id}" aria-pressed="${id===selected}" ${n?'':'aria-disabled="true" tabindex="-1"'} style="left:${x}%;top:${y}%">${id===BIRD_PICTURE_ID?'<img alt="" src="assets/birds-omochi/java-sparrow.webp">':sprites[id]?'<img alt="" src="assets/'+sprites[id]+'-house.webp">':'<span class="facility-art" aria-hidden="true">'+(n?'· · ·':'⚒')+'</span>'}<span class="label">${label}</span></button>`).join('')}</div>${top()}<aside class="guide card"><span class="tag">ドーナッツ島</span><h1>${exhibit[1]}</h1><p class="count">${exhibit[2]||'－'} もん</p><p>${summaries[selected]||'このコースは制作中です。'}</p>${available.has(selected)?'<p class="small">このコース全体の最高：'+(best===null?'まだありません':showScore(best)+'文字／分')+'</p>':''}${available.has(selected)?button('prep','あそぶ','primary'):''}${snapshot?.actives?.length?button('saved','つづきから（練習）'):''}</aside></div>`);
+ ${allFacilities.map(([id,label,n,x,y])=>`<button class="facility" type="button" data-facility="${id}" aria-pressed="${id===selected}" ${n?'':'aria-disabled="true" tabindex="-1"'} style="left:${x}%;top:${y}%">${id===BIRD_PICTURE_ID?'<img alt="" src="assets/birds-omochi/java-sparrow.webp">':id===SHARK_PICTURE_ID?'<img class="shark-map-art" alt="" src="assets/sharks/whale-shark.webp">':sprites[id]?'<img alt="" src="assets/'+sprites[id]+'-house.webp">':'<span class="facility-art" aria-hidden="true">'+(n?'· · ·':'⚒')+'</span>'}<span class="label">${label}</span></button>`).join('')}</div>${top()}<aside class="guide card"><span class="tag">ドーナッツ島</span><h1>${exhibit[1]}</h1><p class="count">${exhibit[2]||'－'} もん</p><p>${summaries[selected]||'このコースは制作中です。'}</p>${available.has(selected)&&!sharkPreview()?'<p class="small">このコース全体の最高：'+(best===null?'まだありません':showScore(best)+'文字／分')+'</p>':''}${available.has(selected)?button('prep','あそぶ','primary'):''}${snapshot?.actives?.length?button('saved','つづきから（練習）'):''}</aside></div>`);
 }
 const mathUnitPanel=()=>`<fieldset><legend>習った計算をえらぶ</legend><div class="math-units">${MATH_UNITS.map(u=>`<label><input type="checkbox" data-math-unit="${u.id}" ${mathUnitSet.has(u.id)?'checked':''}> ${safe(u.label)}</label>`).join('')}</div></fieldset><p id="test-msg" class="prompt">答えに上の数字キーとテンキーの両方を使えます。</p>`;
 function prep(){
  ready=apple();
  let curr=allFacilities.find(x=>x[0]===selected);
  if(selected==='math'){setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">計算・20もん</span><h1>どの計算であそぶ？</h1>${mathUnitPanel()}${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);focusAct('start');return;}
- setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}種類の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:'読みを打って、Enterで答えよう。'}</p>
+ setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}項目の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:sharkPreview()?'図鑑風の絵を見て、サメの名前を打とう。まずは初級3種。1種ずつ、ランダムな順番で出ます。':'読みを打って、Enterで答えよう。'}</p>
  <div class="settings-grid"><fieldset><legend>キーボード</legend><label><input type="radio" name="input" value="roma" ${settings.input==='roma'?'checked':''}> ローマ字</label><label><input type="radio" name="input" value="jis" ${settings.input==='jis'?'checked':''}> JISかな</label></fieldset><fieldset><legend>表示する文字</legend><label><input type="radio" name="script" value="hiragana" ${settings.script==='hiragana'?'checked':''}> ひらがな</label><label><input type="radio" name="script" value="katakana" ${settings.script==='katakana'?'checked':''}> カタカナ</label></fieldset></div>
  <label for="try">ためし打ち</label><input id="try" readonly class="answer" autocomplete="off" placeholder="ここでためそう"><p id="test-msg" class="prompt">${baseTryHelp}${settings.input==='roma'?' '+romanHelp:''}</p>
-  ${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);getAct('start').focus();
+  ${sharkPreview()?'<p class="small">3問のおためしは練習専用。通常の記録やチケットは変わりません。</p>':ticketTip}<div class="controls">${sharkPreview()?button('practice','3問にチャレンジ','primary'):button('start','きろくに挑戦','primary')+button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);focusAct(sharkPreview()?'practice':'start');
 }
 function resetAnswer(){answer=apple();mathAnswer={};mathFormat=play?.questions[play.index]?.defaultFormat||null;}
 function mathFields(q){
@@ -91,9 +96,9 @@ function showPlay(){
  const q=play.questions[play.index];
  setMarkup('play',top(true)+`<section class="game-shell card" aria-labelledby="game-prompt"><div class="game-top"><div><span class="tag ${play.mode==='practice'?'practice':''}">${play.mode==='practice'?'れんしゅう':'きろくに挑戦'}</span><p>${courseName(play.course)} · ${play.input==='number'?'数字':play.input==='jis'?'JISかな':'ローマ字'}</p></div><div><p>${play.index+1} / ${play.questions.length} もん</p><p class="counter"><span id="running">${(elapsed()/1000).toFixed(2)}</span> 秒</p></div>${miniIsland(play.index,play.questions.length)}</div>
  <progress aria-label="島を一周するまで" class="progress" value="${play.index}" max="${play.questions.length}"></progress>
- <h1 id="game-prompt" class="problem">${q.picture?`<figure class="bird-picture"><img alt="${safe(q.alt)}" src="assets/${safe(q.picture)}"><figcaption>この鳥の名前は？</figcaption></figure>`:q.shape?`<img alt="${safe(q.alt)}" src="assets/${safe(q.shape)}">`:safe(q.display)}</h1>
+ <h1 id="game-prompt" class="problem">${q.picture?`<figure class="bird-picture"><img alt="${safe(q.alt)}" src="assets/${safe(q.picture)}"><figcaption>この${pictureCreature(q)}の名前は？</figcaption></figure>`:q.shape?`<img alt="${safe(q.alt)}" src="assets/${safe(q.shape)}">`:safe(q.display)}</h1>
  ${play.input!=='number'?'<p class="question-context"'+(q.context?'':' aria-hidden="true"')+'>'+(q.context?safe(q.context):'&nbsp;')+'</p>':''}
- ${play.input==='number'?mathFields(q):`<div class="answer-wrap"><label class="sr-only" for="typed">${q.picture?'鳥の名前':'漢字の読み'}</label><input readonly class="answer" id="typed" autocomplete="off" placeholder="${q.picture?'ここに鳥の名前を打つ':'ここに読みを打つ'}" aria-describedby="feedback" aria-keyshortcuts="Enter Escape"><p id="feedback" class="prompt" role="status">${notice?safe(notice):'Enterで答える · Escで止める'}</p></div>`}
+ ${play.input==='number'?mathFields(q):`<div class="answer-wrap"><label class="sr-only" for="typed">${q.picture?pictureCreature(q)+'の名前':'漢字の読み'}</label><input readonly class="answer" id="typed" autocomplete="off" placeholder="${q.picture?'ここに'+pictureCreature(q)+'の名前を打つ':'ここに読みを打つ'}" aria-describedby="feedback" aria-keyshortcuts="Enter Escape"><p id="feedback" class="prompt" role="status">${notice?safe(notice):'Enterで答える · Escで止める'}</p></div>`}
  <div class="controls">${button('submit','答える','primary')}${button('hint','ヒント')}${button('pause','一時停止')}</div>${previousExplanation?'<details class="prev-explanation"><summary>前の問題の解説</summary><p>'+safe(previousExplanation)+'</p></details>':''}</section>`);
  outputAnswer(); (output()||main.querySelector('[data-number]'))?.focus({preventScroll:true});
 }
@@ -118,6 +123,7 @@ function discontinuity(){
 }
 async function start(mode,saved=null){
  if(starting)return;
+ if(sharkPreview())mode='practice';
  if(!database){notice='保存を用意できません。読み込み直してください。';return pausedError(notice);}
  if(saved){play={...saved};markPractice('resume');}
  else {
@@ -129,7 +135,7 @@ async function start(mode,saved=null){
    play={id:crypto.randomUUID(),course:selected,scope,difficulty:'standard',input:selected==='math'?'number':settings.input,script:settings.script,ruleVersion:frameVersion,dataVersion:frameData,mode,questions:q,index:0,prior:0,errors:0,wrongQuestions:[],usedHint:false,practiceReason:mode==='practice'?'practice':undefined};
   }catch(e){let msg=document.querySelector('#test-msg');if(msg)msg.textContent=mathUnitSet.size===0&&selected==='math'?'計算の種類を一つ以上えらぼう。':'使用できる問題が足りません。';return;}
  }
- if(play.course==='pref'||play.course===BIRD_PICTURE_ID){
+ if(play.course==='pref'||play.course===BIRD_PICTURE_ID||play.course===SHARK_PICTURE_ID){
   const preflightV=++countVersion; const intended=play.course,originPhase=phase;starting=true;const msg=document.querySelector('#test-msg');if(msg)msg.textContent=play.course==='pref'?'地図を読み込んでいます。':'図鑑の絵を読み込んでいます。';
   let timer;try{await Promise.race([Promise.all(play.questions.map(q=>{const i=new Image();i.src='assets/'+(q.shape||q.picture);return i.decode();})),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),12000);})]);}
   catch{if(preflightV===countVersion&&phase===originPhase){const error='問題の絵を読み込めませんでした。接続を確かめてもう一度ためしてください。';if(msg)msg.textContent=error;else pausedError(error);}return;}finally{clearTimeout(timer);starting=false;}
@@ -190,13 +196,13 @@ async function submit(){
   temporaryResult={...checkpoint(),questions:undefined,problemIds:play.questions.map(x=>x.id),benchmark:total,elapsed:ms,finishedAt:Date.now(),score:score10(total,ms),questionCount:play.questions.length,firstCorrect:play.questions.length-play.wrongQuestions.length,finalExplanation:q.picture?(q.displayName+'：'+q.explanation):(q.explanation||'')};
   return saveResult();
  }
- sfx('sfx-correct');previousExplanation=q.picture?(q.displayName+'：'+q.explanation):(q.explanation||'');play.index++;resetAnswer();notice=q.picture?'正解！ '+q.displayName+'。つぎの鳥です。':'正解！ つぎの問題です。';showPlay();
+ sfx('sfx-correct');previousExplanation=q.picture?(q.displayName+'：'+q.explanation):(q.explanation||'');play.index++;resetAnswer();notice=q.picture?'正解！ '+q.displayName+'。つぎの'+pictureCreature(q)+'です。':'正解！ つぎの問題です。';showPlay();
  const c=checkpoint();database.saveActive(c).catch(()=>feedback('途中の記録を保存できませんでした。終わったら結果をもう一度保存できます。',true));
 }
 function result(){
  let p=lastResult;let msg=p.mode==='practice'?'練習でゴール！':p.newBest?'自己ベスト！':'ゴール！';
  const right=snapshot?.rights.find(r=>r.playId===p.id&&!r.claimed);
- setMarkup('result',top(true)+`<div class="shell card"><span class="tag">${courseName(p.course)} · ${p.questionCount||10}問クリア</span><h1>${msg}</h1><div class="report"><div>かかった時間<strong>${(p.elapsed/1000).toFixed(2)}</strong>秒</div><div>1分に<strong>${showScore(p.score)}</strong>文字</div><div>今回の順位<strong>${p.rank}</strong>位</div></div><p>一回で正解：${p.firstCorrect} / ${p.questionCount||10}問</p>${p.previous!==null?'<p>直前までの最高記録：'+showScore(p.previous)+'文字／分。今回との差：'+(p.score>=p.previous?'+':'')+showScore(p.score-p.previous)+'</p>':''}${p.finalExplanation?'<details><summary>最後の問題の解説</summary><p>'+safe(p.finalExplanation)+'</p></details>':''}${p.newBest?'<p class="new-record-ribbon">☆ あたらしい記録 ☆</p>':''}<p class="ticket-status">${safe(ticketMessage(p,right))}</p>${p.course===BIRD_PICTURE_ID?`<p class="small">絵：<a href="${BIRD_GUIDE}">おもちの文鳥ぐらし「庭の鳥図鑑」</a> ／ <a href="assets/birds-omochi/credits.json">絵の出典</a></p>`:''}<div class="controls">${right?button('claim-'+p.id,'チケットをえらぶ','primary'):''}${button('tickets','チケット帳')}${button('prep','もう一度')}${button('home','島へ')}</div></div>`);focusAct(right?'claim-'+p.id:'home');
+ setMarkup('result',top(true)+`<div class="shell card"><span class="tag">${courseName(p.course)} · ${p.questionCount||10}問クリア</span><h1>${msg}</h1><div class="report"><div>かかった時間<strong>${(p.elapsed/1000).toFixed(2)}</strong>秒</div><div>1分に<strong>${showScore(p.score)}</strong>文字</div>${p.course===SHARK_PICTURE_ID?'':'<div>今回の順位<strong>'+p.rank+'</strong>位</div>'}</div><p>一回で正解：${p.firstCorrect} / ${p.questionCount||10}問</p>${p.course!==SHARK_PICTURE_ID&&p.previous!==null?'<p>直前までの最高記録：'+showScore(p.previous)+'文字／分。今回との差：'+(p.score>=p.previous?'+':'')+showScore(p.score-p.previous)+'</p>':''}${p.finalExplanation?'<details><summary>最後の問題の解説</summary><p>'+safe(p.finalExplanation)+'</p></details>':''}${p.newBest?'<p class="new-record-ribbon">☆ あたらしい記録 ☆</p>':''}<p class="ticket-status">${safe(ticketMessage(p,right))}</p>${p.course===BIRD_PICTURE_ID?`<p class="small">絵：<a href="${BIRD_GUIDE}">おもちの文鳥ぐらし「庭の鳥図鑑」</a> ／ <a href="assets/birds-omochi/credits.json">絵の出典</a></p>`:p.course===SHARK_PICTURE_ID?'<p class="small"><a href="assets/sharks/credits.json">絵とサメの出典</a></p>':''}<div class="controls">${right?button('claim-'+p.id,'チケットをえらぶ','primary'):''}${button('tickets','チケット帳')}${button('prep','もう一度')}${button('home','島へ')}</div></div>`);focusAct(right?'claim-'+p.id:'home');
 }
 async function tickets(){
  snapshot=await database.read();
@@ -261,7 +267,7 @@ main.addEventListener('click',async e=>{
  const t=e.target.closest('[data-act]')?.dataset.act;if(!t)return;
  void allowAudio();sfx('sfx-menu');
  try{
- if(t==='enter-island'){settings.seenIntro=true;await database.putSettings({seenIntro:true});home();}
+ if(t==='enter-island'){settings.seenIntro=true;await database.putSettings({seenIntro:true});if(sharkPreview())prep();else home();}
  else if(t==='title-settings'){setting();}
  else if(t==='home'){if(!database){location.reload();return;}snapshot=await database.read();if(!settings.seenIntro)titlePage();else home();}
  else if(t==='cancel'){countVersion++;home();}
@@ -349,5 +355,5 @@ document.addEventListener('keydown',e=>{
 },true);
 document.addEventListener('drop',e=>{if(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number)e.preventDefault();});
 document.addEventListener('paste',e=>{if(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number){e.preventDefault();if(originActive())feedback('答えはキーボードで打ってね。',false);}});
-try{database=await store();snapshot=await database.read();settings=snapshot.settings;mathUnitSet=new Set(settings.mathUnits??DEFAULT_MATH_UNITS);configureAudio(settings);if(settings.seenIntro)home();else titlePage();}
+try{database=await store();snapshot=await database.read();settings=snapshot.settings;mathUnitSet=new Set(settings.mathUnits??DEFAULT_MATH_UNITS);configureAudio(settings);if(settings.seenIntro){if(sharkPreview())prep();else home();}else titlePage();}
 catch(e){readFailure=e;pausedError(e.message);}
