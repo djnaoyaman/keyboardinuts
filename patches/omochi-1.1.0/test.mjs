@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.17'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.16'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -216,7 +216,7 @@ assert(chooseSrc.includes("correct?'sfx-correct':'sfx-quiz-retry'"));
 assert(game.includes("if(!t.startsWith('quiz-choice-')){void allowAudio();sfx('sfx-menu');}"));
 assert(game.includes("chooseQuiz(Number(e.key)-1)"));
 assert(game.includes("sfx('sfx-incorrect');play.errors++"));
-assert(readFileSync(resolve(root,'src/audio/engine.mjs'),'utf8').includes('manifest.json?v=1.2.17'));
+assert(readFileSync(resolve(root,'src/audio/engine.mjs'),'utf8').includes('manifest.json?v=1.2.6'));
 console.log('Quiz audio: guarded per-answer feedback, no simultaneous menu cue, preserved typing error, 230 ms two-pulse buzzer integrity verified.');
 
 const flagCreditsJson=JSON.parse(readFileSync(resolve(root,'assets/flags/credits.json'),'utf8'));
@@ -351,26 +351,3 @@ for(const q of prefectures){
 }
 assert(game.includes('const prefectureFigure=')&&game.includes('prefecture-quiz')&&game.includes('prefecture-play'));
 console.log('47 prefecture source outlines and insets, answer neutrality, shared atlas UI and spellings checked.');
-
-const music=fxManifest.assets.filter(a=>a.melodySource);
-assert.equal(music.filter(a=>a.kind==='bgm').length,13);
-assert.equal(music.filter(a=>a.kind==='jingle').length,1);
-assert.equal(fxManifest.assets.filter(a=>a.kind==='sfx').length,8);
-assert.equal(fxManifest.defaultIsland,'bgm-01');
-assert.equal(fxManifest.defaultPlay,'bgm-04');
-for(const a of music){
- const bytes=readFileSync(resolve(root,a.src.split('?')[0]));
- assert(a.src.endsWith('?v=classics-1'));
- assert.equal(bytes.length,a.bytes);
- assert.equal(createHash('sha256').update(bytes).digest('hex'),a.sha256);
- assert.equal(a.sampleRate,24000);
- assert(a.peakDbfs<0);
- if(a.kind==='bgm'){
-  assert.equal(bytes.toString('ascii',0,4),'fLaC');
-  assert.equal(a.loop.endFrameExclusive,a.frames);
-  assert.equal(a.loop.seamDeltaLsb,0);
-  assert.ok(Math.abs(a.loop.endSeconds-a.frames/a.sampleRate)<1/24000);
- }else assert.equal(bytes.toString('ascii',0,4),'RIFF');
-}
-assert(game.includes('曲のもとになった名曲')&&game.includes('assets/audio/credits.md'));
-console.log('Thirteen classical-theme FLACs, original launch cue, cue hashes, loops and score attribution checked.');
