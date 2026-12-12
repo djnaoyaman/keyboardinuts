@@ -1,3 +1,4 @@
+import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.3';
 import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs';
 import {store} from '../storage/store.mjs?v=1.2.2';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
@@ -85,12 +86,58 @@ const mathUnitPanel=()=>`<fieldset><legend>習った計算をえらぶ</legend><
 function prep(){
  ready=apple();
  let curr=allFacilities.find(x=>x[0]===selected);
- if(selected==='math'){setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">計算・20もん</span><h1>どの計算であそぶ？</h1>${mathUnitPanel()}${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('home','島へ')}</div></div>`);focusAct('start');return;}
+ if(selected==='math'){setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">計算・20もん</span><h1>どの計算であそぶ？</h1>${mathUnitPanel()}${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice','れんしゅう')}${button('quiz-start','4択クイズ','quiz-entry')}${button('home','島へ')}</div></div>`);focusAct('start');return;}
  setMarkup('prep',top(true)+`<div class="shell card"><span class="tag">${curr[1]}・${curr[2]}もん</span><h1>打ち方をえらぼう</h1><p>${selected==='pref'?'形を見て、都道府県の名前を入力しよう。離れた島は、別の縮尺で表示します。':selected==='kanji'?'大きく出ている言葉の読みを、送り仮名も含めて入力しよう。':selected===BIRD_PICTURE_ID?`絵を見て、鳥の名前を打とう。飼育品種もふくむ全${birdPicturePool.length}項目の中から、毎回ランダムで10問が出ます。同じ回に同じ鳥は出ません。`:sharkCourse()?'図鑑風の絵を見て、サメの名前を打とう。えらんだレベルから10種がランダムな順で1回ずつ登場します。「おためし3問」は初級から。':'読みを打って、Enterで答えよう。'}</p>
  ${sharkCourse()?sharkLevelPanel():''}<div class="settings-grid"><fieldset><legend>キーボード</legend><label><input type="radio" name="input" value="roma" ${settings.input==='roma'?'checked':''}> ローマ字</label><label><input type="radio" name="input" value="jis" ${settings.input==='jis'?'checked':''}> JISかな</label></fieldset><fieldset><legend>表示する文字</legend><label><input type="radio" name="script" value="hiragana" ${settings.script==='hiragana'?'checked':''}> ひらがな</label><label><input type="radio" name="script" value="katakana" ${settings.script==='katakana'?'checked':''}> カタカナ</label></fieldset></div>
  <label for="try">ためし打ち</label><input id="try" readonly class="answer" autocomplete="off" placeholder="ここでためそう"><p id="test-msg" class="prompt">${baseTryHelp}${settings.input==='roma'?' '+romanHelp:''}</p>
-  ${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice',sharkCourse()?'10問をれんしゅう':'れんしゅう')}${sharkCourse()?button('shark-quick','おためし3問'):''}${button('home','島へ')}</div></div>`);focusAct('start');
+  ${ticketTip}<div class="controls">${button('start','きろくに挑戦','primary')}${button('practice',sharkCourse()?'10問をれんしゅう':'れんしゅう')}${sharkCourse()?button('shark-quick','おためし3問'):''}${button('quiz-start','4択クイズ','quiz-entry')}${button('home','島へ')}</div></div>`);focusAct('start');
 }
+let quiz=null;
+function runQuiz(again=null){
+ try{
+  if(again)quiz={course:quiz.course,scope:quiz.scope,deck:remixQuiz(again),index:0,answers:[],chosen:null};
+  else {
+   const pool=selected==='math'?createMathRound([...mathUnitSet]).questions:selected==='kanji'?drawKanji50():sharkCourse()?sharkLevel.pool:poolFor(selected);
+   const deck=buildQuizDeck({course:selected,pool,scriptFn:x=>kanaDisplay(x,settings.script)});
+   if(!deck.length)throw Error('4択にできる問題が足りません。');
+   quiz={course:selected,scope:sharkCourse()?sharkLevel.scope:null,deck,index:0,answers:[],chosen:null};
+  }
+  showQuiz();
+ }catch(error){const p=main.querySelector('#test-msg');if(p)p.textContent=selected==='math'&&mathUnitSet.size===0?'計算の種類を一つ以上えらぼう。':error.message;}
+}
+const quizTopic=()=>playCourseName(quiz);
+function showQuiz(){
+ const item=quiz.deck[quiz.index],q=item.question;
+ const n=quiz.index+1,total=quiz.deck.length,answered=quiz.chosen!==null,chosen=item.choices[quiz.chosen];
+ const prompt=q.picture?'この'+pictureCreature(q)+'の名前は？':q.shape?'この形はどの都道府県？':quiz.course==='math'?'答えをえらぼう':'どう読む？';
+ const visual=q.picture||q.shape?`<figure class="quiz-art ${q.shape?'quiz-map':''}"><img src="assets/${safe(q.picture||q.shape)}" alt="${safe(q.alt||prompt)}"></figure>`:`<p class="quiz-word">${safe(q.display)}</p>`;
+ const choiceHtml=item.choices.map((x,i)=>{
+  const status=!answered?'':x.correct?' is-correct':i===quiz.chosen?' is-missed':'';
+  return `<button type="button" class="btn quiz-choice${status}" data-act="quiz-choice-${i}" ${answered?'disabled':''}><span class="quiz-number" aria-hidden="true">${i+1}</span><span>${safe(x.label)}</span>${answered&&x.correct?'<span class="quiz-mark">正解</span>':answered&&i===quiz.chosen?'<span class="quiz-mark">えらんだ答え</span>':''}</button>`;
+ }).join('');
+ const explanation=q.explanation||q.region&&('地方：'+q.region)||q.context||'';
+ const verdict=answered?`<div id="quiz-feedback" class="quiz-feedback${chosen.correct?' correct':' missed'}" role="status"><strong>${chosen.correct?'せいかい！':'正解は '+safe(item.correctLabel)+' です。'}</strong>${chosen.correct?'<span>答え：'+safe(item.correctLabel)+'</span>':''}${explanation?'<p>'+safe(explanation)+'</p>':''}</div>`:'<p class="small quiz-keys">クリック、または数字の 1〜4 でえらべます。</p>';
+ setMarkup('quiz',top(true)+`<section class="shell card quiz-shell" aria-labelledby="quiz-title"><div class="quiz-top"><span class="tag">4択クイズ · ${safe(quizTopic())}</span><span>${n} / ${total} もん</span></div>
+ <progress class="progress" aria-label="クイズの進みぐあい" value="${quiz.index+Number(answered)}" max="${total}"></progress><h1 id="quiz-title" tabindex="-1">${prompt}</h1>${visual}
+ <div class="quiz-choices" role="group" aria-label="4つの答え">${choiceHtml}</div>${verdict}
+ <div class="controls">${answered?button('quiz-next',n===total?'結果を見る':'次の問題','primary'):''}${button('prep','もどる')}</div></section>`);
+ if(answered)focusAct('quiz-next');else main.querySelector('#quiz-title')?.focus();
+}
+function chooseQuiz(i){
+ if(phase!=='quiz'||quiz.chosen!==null||!Number.isInteger(i)||i<0||i>3)return;
+ quiz.chosen=i; const item=quiz.deck[quiz.index];quiz.answers.push({item,correct:item.choices[i].correct});
+ showQuiz();
+}
+function nextQuiz(){
+ if(phase!=='quiz'||quiz.chosen===null)return;
+ quiz.index++;quiz.chosen=null;
+ if(quiz.index<quiz.deck.length){showQuiz();return;}
+ const missed=quiz.answers.filter(x=>!x.correct),total=quiz.deck.length,correct=total-missed.length;
+ const review=missed.length?`<h2>もう一度、名前と答えを見てみよう</h2><ul class="quiz-review">${missed.map(({item})=>{const q=item.question;return `<li>${q.picture||q.shape?`<img src="assets/${safe(q.picture||q.shape)}" alt="">`:''}<div>${!q.picture&&!q.shape?'<p>'+safe(q.display)+'</p>':''}<strong>${safe(item.correctLabel)}</strong>${q.explanation?'<p>'+safe(q.explanation)+'</p>':''}</div></li>`;}).join('')}</ul>`:'<p>全問正解！</p>';
+ setMarkup('quiz-result',top(true)+`<section class="shell card quiz-shell" aria-labelledby="quiz-result-title"><span class="tag">4択クイズ · ${safe(quizTopic())}</span><h1 id="quiz-result-title">クイズの結果</h1><p class="quiz-score"><strong>${correct} / ${total}</strong> 問正解</p><p class="small">クイズの結果は、タイピングの記録・チケットに入りません。</p>${review}<div class="controls">${missed.length?button('quiz-review','まちがえた問題だけ','primary'):''}${button('quiz-start','新しい10問')}${button('prep','コースへ')}${button('home','島へ')}</div></section>`);
+ focusAct(missed.length?'quiz-review':'quiz-start');
+}
+
 function resetAnswer(){answer=apple();mathAnswer={};mathFormat=play?.questions[play.index]?.defaultFormat||null;}
 function mathFields(q){
  const fm=MATH_FORMATS[mathFormat||q.defaultFormat];
@@ -277,6 +324,10 @@ main.addEventListener('click',async e=>{
  else if(t==='cancel'){countVersion++;home();}
  else if(t==='settings')setting();
  else if(t==='prep')prep();
+ else if(t==='quiz-start'&&['prep','quiz-result'].includes(phase))runQuiz();
+ else if(t==='quiz-review'&&phase==='quiz-result')runQuiz(quiz.answers.filter(x=>!x.correct).map(x=>x.item));
+ else if(t.startsWith('quiz-choice-'))chooseQuiz(Number(t.slice(12)));
+ else if(t==='quiz-next')nextQuiz();
  else if(t==='start'||t==='practice')start(t==='practice'?'practice':'normal');
  else if(t==='shark-quick'&&sharkCourse())start('practice',null,true);
  else if(t==='saved')await savedGames();
@@ -334,6 +385,9 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(lockedEnter||e.repeat||(compositionEat&&(e.target===output()||e.target?.id==='try'||e.target?.dataset?.number)))){e.preventDefault();return;}
  if(e.key==='Escape'&&(lockedEsc||e.repeat)){e.preventDefault();return;}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(phase==='quiz'&&!e.isComposing&&/^[1-4]$/.test(e.key)){
+  e.preventDefault();if(!e.repeat)chooseQuiz(Number(e.key)-1);return;
+ }
  if(phase==='home'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&e.target.closest('[data-facility]')){
   e.preventDefault();let n=allFacilities.findIndex(f=>f[0]===e.target.dataset.facility);const live=available.size;n=(n+(['ArrowLeft','ArrowUp'].includes(e.key)?live-1:1))%live;main.querySelectorAll('[data-facility]')[n].focus();return;
  }

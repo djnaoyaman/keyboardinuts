@@ -90,3 +90,33 @@
 /* Shark preview: an illustrated aquarium placard on the island. */
 .facility[data-facility=sharkpic] img.shark-map-art{aspect-ratio:2/1;object-fit:cover;border:2px solid #fff9e4;border-radius:.75em;background:#bde4e1;box-shadow:0 2px #1c6670}
 .facility[data-facility=sharkpic] .label{color:#1c4254;background:#f1fffb}
+
+/* Untimed four-choice study rounds, isolated from typing and ticket records. */
+.quiz-entry{background:#deefe1;color:#215239;border:2px solid #b4d7bd;font-weight:800}
+.quiz-shell{max-width:840px;padding:clamp(1rem,3vw,2rem)}
+.quiz-top{display:flex;justify-content:space-between;gap:.7rem;align-items:center;color:#5c432d;font-weight:800}
+.quiz-shell h1{font-size:clamp(1.4rem,3.2vw,2rem);margin:.8rem 0 .6rem}
+.quiz-shell h1:focus{outline:0}
+.quiz-art{margin:0 auto .8rem;text-align:center}
+.quiz-art img{display:block;width:auto;max-width:100%;height:auto;max-height:min(37vh,265px);margin:auto;object-fit:contain;border-radius:15px}
+.quiz-map img{width:min(100%,340px);height:min(31vh,205px);border-radius:0}
+.quiz-word{font-size:clamp(1.45rem,4vw,2.6rem);line-height:1.35;letter-spacing:.03em;font-weight:850;text-align:center;margin:.8rem auto 1rem;white-space:pre-line;overflow-wrap:anywhere}
+.quiz-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.quiz-choices .quiz-choice{display:flex;align-items:center;text-align:left;min-height:54px;gap:.6rem;white-space:normal;font-weight:850;color:#38291d;background:#fff8e8;border:2px solid #e6caa4}
+.quiz-choices .quiz-choice:focus-visible,.quiz-choices .quiz-choice:hover:not(:disabled){outline:3px solid #96602a;outline-offset:2px}
+.quiz-choices .quiz-choice:disabled{opacity:1;cursor:default}
+.quiz-choices .quiz-choice.is-correct{color:#185033;background:#e1f7e4;border-color:#6eb58a}
+.quiz-choices .quiz-choice.is-missed{color:#722b20;background:#fbe8e2;border-color:#d69483}
+.quiz-number{height:1.65em;min-width:1.65em;display:inline-grid;place-items:center;border-radius:50%;background:#eedcb7;font-size:.85em}
+.quiz-mark{margin-left:auto;font-size:.72em}
+.quiz-keys,.quiz-feedback{margin:.75rem 0}
+.quiz-feedback{padding:.6rem .9rem;border-left:4px solid #69a17a;background:#edf8eb;border-radius:4px}
+.quiz-feedback.missed{background:#fdf1df;border-color:#c48644}
+.quiz-feedback>span{display:block}
+.quiz-feedback p{margin:.3rem 0 0}
+.quiz-score strong{font-size:1.65em}
+.quiz-review{list-style:none;padding:0}
+.quiz-review li{display:flex;align-items:center;gap:1rem;padding:.7rem 0;border-bottom:1px solid #dfcba8}
+.quiz-review p{margin:.15rem 0}
+.quiz-review img{width:100px;height:65px;object-fit:contain}
+@media(max-width:480px){.quiz-shell{width:min(94vw,840px)}.quiz-choices{gap:.45rem}.quiz-choices .quiz-choice{padding:.45rem;min-height:52px;gap:.3rem;font-size:.93rem;overflow-wrap:anywhere}.quiz-number{height:1.35em;min-width:1.35em}.quiz-mark{display:none}.quiz-art img{max-height:29vh}}
