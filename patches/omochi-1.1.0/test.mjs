@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.15'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.16'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -288,7 +288,7 @@ for(const [i,route] of ['index.html',...courseSlugs.map(s=>'courses/'+s+'/index.
  assert(html.includes('rel="mask-icon"')&&html.includes('share-launch.mjs?v=1.2.10'));
  assert(html.includes('Content-Security-Policy'));
  assert.equal((html.match(/href="\/#project-keyboardinuts"/g)||[]).length,1,route);
- assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.15'),route);
+ assert(html.includes('class="launch-mina-credit"')&&html.includes('keyboardinuts.css?v=1.2.16'),route);
  assert.equal(get('og:image:width'),'1200');assert.equal(get('og:image:height'),'630');
  assert(readFileSync(resolve(root,new URL(img).pathname.replace('/keyboardinuts/',''))).length>15000);
  const j=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
@@ -331,3 +331,23 @@ assert.equal(resultRule({mode:'normal',previous:null,score:600}).right,false);
 assert.equal(resultRule({mode:'normal',previous:null,score:601}).right,true);
 assert(game.includes('resultGrade(p)')&&game.includes('gradeGuide()')&&game.includes('homeGrade()'));
 console.log('Player grade: all 31 exact thresholds, accuracy, lower rematches, practice/hints, old profiles and unchanged tickets checked.');
+
+const outlineHashes=JSON.parse(readFileSync(resolve(root,'assets/maps/geometry-sha256.json'),'utf8'));
+assert.equal(prefectures.length,47);
+assert.equal(Object.keys(outlineHashes).length,47);
+assert.equal(new Set(prefectures.map(q=>q.shape)).size,47);
+for(const q of prefectures){
+ const artwork=readFileSync(resolve(root,'assets',q.shape),'utf8');
+ const [,,mapName]=q.shape.match(/^(maps)\/(shape-\d\d\.svg)$/);
+ const parts=artwork.split('data-atlas-land="1"');assert.equal(parts.length,2);
+ assert(artwork.includes('viewBox="0 0 400 260"'));
+ assert(parts[1].includes('fill-rule="evenodd"')&&parts[1].includes('fill="url(#land)"'));
+ assert(!artwork.includes(q.name)&&!artwork.includes(q.answer));
+ const land=[...parts[1].matchAll(/<path\s+d="([^"]+)"/g)].map(m=>m[1]);
+ const inset=[...artwork.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)].map(m=>m.slice(1).join(','));
+ assert(land.length>0);
+ assert.equal(createHash('sha256').update(land.join('|')+'\n'+inset.join('|')).digest('hex'),outlineHashes[mapName],q.id);
+ assert.equal(checkReading(q.answer,q).ok,true);
+}
+assert(game.includes('const prefectureFigure=')&&game.includes('prefecture-quiz')&&game.includes('prefecture-play'));
+console.log('47 prefecture source outlines and insets, answer neutrality, shared atlas UI and spellings checked.');
