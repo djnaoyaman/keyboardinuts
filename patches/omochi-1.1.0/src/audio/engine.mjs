@@ -1,5 +1,5 @@
 const context=globalThis.AudioContext||globalThis.webkitAudioContext;
-const manifestURL=new URL('../../assets/audio/manifest.json?v=1.2.5',import.meta.url);
+const manifestURL=new URL('../../assets/audio/manifest.json?v=1.2.6',import.meta.url);
 const appURL=new URL('../../',import.meta.url);
 let ctx, musicBus, effectBus, deck, scene='island', generation=0;
 let opts={bgm:0.34,sfx:0.40,bgmIsland:'bgm-01',bgmPlay:'bgm-04',muteMusic:false,muteEffects:false,keyEffects:true};

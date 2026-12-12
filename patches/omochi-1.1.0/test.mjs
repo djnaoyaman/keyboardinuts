@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.5'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.6'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -157,7 +157,7 @@ assert.equal(buildQuizDeck({course:'sharkpic',pool:sharkAdvancedPool,random}).le
 
 const fxManifest=JSON.parse(readFileSync(resolve(root,'assets/audio/manifest.json'),'utf8'));
 const retry=fxManifest.assets.find(a=>a.id==='sfx-quiz-retry');
-assert(retry&&retry.kind==='sfx'&&retry.durationSeconds===0.14&&retry.peakDbfs<-12);
+assert(retry&&retry.kind==='sfx'&&retry.durationSeconds===0.23&&retry.src.endsWith('sfx-quiz-buzzer.wav')&&retry.peakDbfs<-12);
 const pcm=readFileSync(resolve(root,retry.src));
 assert.equal(pcm.toString('ascii',0,4),'RIFF');
 assert.equal(pcm.toString('ascii',8,12),'WAVE');
@@ -167,6 +167,13 @@ assert.equal(pcm.readUInt16LE(34),16);
 assert.equal(pcm.readUInt32LE(40),retry.frames*2);
 assert.equal(pcm.length,retry.bytes);
 assert.equal(pcm.readInt16LE(44),0);
+const pulseData=i=>pcm.readInt16LE(44+2*i);
+const pulseIntervals=[[0,2040],[3120,5160]];
+for(const [left,right] of pulseIntervals){
+ assert(Array.from({length:right-left},(_,i)=>Math.abs(pulseData(left+i))).some(n=>n>4000));
+}
+assert(Array.from({length:1080},(_,i)=>pulseData(2040+i)).every(n=>n===0));
+assert(Array.from({length:360},(_,i)=>pulseData(5160+i)).every(n=>n===0));
 assert(Math.abs(pcm.readInt16LE(pcm.length-2))<2);
 assert.equal(createHash('sha256').update(pcm).digest('hex'),retry.sha256);
 const chooseSrc=game.split('function chooseQuiz(i){')[1].split('function nextQuiz(){')[0];
@@ -176,5 +183,5 @@ assert(chooseSrc.includes("correct?'sfx-correct':'sfx-quiz-retry'"));
 assert(game.includes("if(!t.startsWith('quiz-choice-')){void allowAudio();sfx('sfx-menu');}"));
 assert(game.includes("chooseQuiz(Number(e.key)-1)"));
 assert(game.includes("sfx('sfx-incorrect');play.errors++"));
-assert(readFileSync(resolve(root,'src/audio/engine.mjs'),'utf8').includes('manifest.json?v=1.2.5'));
-console.log('Quiz audio: guarded per-answer feedback, no simultaneous menu cue, preserved typing error, 140 ms audio integrity verified.');
+assert(readFileSync(resolve(root,'src/audio/engine.mjs'),'utf8').includes('manifest.json?v=1.2.6'));
+console.log('Quiz audio: guarded per-answer feedback, no simultaneous menu cue, preserved typing error, 230 ms two-pulse buzzer integrity verified.');
