@@ -135,3 +135,28 @@
  .island-map .facility img{height:clamp(32px,11cqw,56px);max-width:100%}
  .island-map .facility span.label{font-size:clamp(.76rem,2.8cqw,.92rem);text-align:center}
 }
+
+/* A flag keeps its native aspect ratio; completed rounds offer a quiet optional next stop. */
+.problem .flag-picture img,.quiz-art.flag-picture img{max-width:min(100%,390px);max-height:min(33vh,225px);width:auto;height:auto;object-fit:contain;border:1px solid #a38b6b;border-radius:.45rem;background:#fff;box-shadow:0 3px 0 #b49872}
+.flag-world{margin:.6rem 0 0;max-width:390px}
+.flag-world-plot{position:relative;border:1px solid #81a6a0;border-radius:.42rem;background:#c7e8e4}
+.flag-world img{display:block;width:100%;height:auto;border-radius:.42rem}
+.flag-world-plot span{position:absolute;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:#b03845;border:1px solid #fff6dc;box-shadow:0 0 0 1px #842330}
+.flag-world figcaption{display:flex;align-items:baseline;flex-wrap:wrap;gap:.38rem;margin:.3rem 0 0;color:#34574c;font-size:.87rem}
+.flag-world figcaption small{font-size:.75rem;color:#5a5543}
+.flag-credits{margin-top:1rem}
+.related-after{margin-top:clamp(1.1rem,3vw,2.1rem);padding-top:1rem;border-top:1px dashed #bca480}
+.related-after h2{font-size:clamp(1rem,2.2vw,1.3rem);margin:0 0 .45rem;color:#483022}
+.related-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.related-card{display:grid;grid-template-columns:37px minmax(0,1fr) auto;gap:.45rem;align-items:center;text-decoration:none;min-height:68px;padding:.48rem .5rem;border:1px solid #c7aa82;border-radius:.7rem;color:#352619;background:#fff7df}
+.related-bird{background:#eaf4e8}.related-nature{background:#fff0d2}
+.related-card:hover{border-color:#996030;background:#fff8d6}
+.related-card img{width:37px;height:35px;object-fit:contain}.related-card strong{display:block;font-size:.91rem;line-height:1.28;overflow-wrap:anywhere}.related-card small{display:block;font-size:.74rem;color:#59452f;margin-top:.2rem;line-height:1.3}
+.related-arrow{font-weight:800;color:#876746;font-size:1.2rem}
+@media(max-width:670px){.related-cards{grid-template-columns:1fr}.related-card{min-height:55px}}
+@media(min-width:671px){
+ .quiz-feedback:has(.flag-world){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:.35rem .9rem;align-items:start}
+ .quiz-feedback:has(.flag-world)>:not(.flag-world){grid-column:1}
+ .quiz-feedback .flag-world{grid-area:1 / 2 / 5 / 3;margin:0;max-width:320px;justify-self:end}
+ .quiz-shell:has(.flag-world) .flag-picture img{max-height:min(22vh,150px)}
+}

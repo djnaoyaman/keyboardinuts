@@ -15,7 +15,7 @@ function namedChoices(q,pool,course,scriptFn,random){
  const label=quizLabel(q,course,scriptFn);
  const excluded=new Set([label,q.answer,...(q.alternatives??[])].filter(Boolean).map(normal));
  const options=draw(pool,pool.length,random).filter(o=>o.id!==q.id&&o.answer&&quizLabel(o,course,scriptFn)&&!excluded.has(normal(quizLabel(o,course,scriptFn)))&&!excluded.has(normal(o.answer)));
- const weight=o=>Math.abs(length(quizLabel(o,course,scriptFn))-length(label))+(course==='pref'&&q.region!==o.region?2:0);
+ const weight=o=>Math.abs(length(quizLabel(o,course,scriptFn))-length(label))+((course==='pref'||course==='flagpic')&&q.region!==o.region?2:0);
  options.sort((a,b)=>weight(a)-weight(b));
  const distractors=[],seen=new Set(excluded);
  for(const o of options){const name=quizLabel(o,course,scriptFn),key=normal(name);if(seen.has(key))continue;seen.add(key);distractors.push({id:o.id,label:name,correct:false});if(distractors.length===3)break;}

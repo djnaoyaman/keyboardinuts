@@ -1,3 +1,4 @@
+import {flagFromId,FLAGS_ID,FLAGS_COUNT,FLAGS_SCOPE} from '../data/flags.mjs?v=1.2.7';
 import {MATH_FORMATS,MATH_UNITS} from '../data/math.mjs';
 import {SHARK_STARTER_SCOPE,SHARK_STARTER_COUNT,SHARK_PICTURE_COUNT,sharkLevels,sharkStarterPool,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.4';
 import {rankList,recordKey,resultRule,score10} from '../core/model.mjs';
@@ -20,7 +21,7 @@ const waitOpen=()=>{
 const courses=Object.freeze({pref:47,math:20,kanji:50,fish:10,bug:10,bird:10,plant:10,birdpic:10});
 const sharkRow=r=>r.course==='sharkpic';
 const quickShark=r=>sharkRow(r)&&r.scope===SHARK_STARTER_SCOPE;
-const questionCountFor=r=>sharkRow(r)?(quickShark(r)?SHARK_STARTER_COUNT:sharkLevelFromScope(r.scope)?SHARK_PICTURE_COUNT:null):Object.hasOwn(courses,r.course)?courses[r.course]:null;
+const questionCountFor=r=>r.course===FLAGS_ID?(r.scope===FLAGS_SCOPE?FLAGS_COUNT:null):sharkRow(r)?(quickShark(r)?SHARK_STARTER_COUNT:sharkLevelFromScope(r.scope)?SHARK_PICTURE_COUNT:null):Object.hasOwn(courses,r.course)?courses[r.course]:null;
 const fullSharkArt=new Map(sharkLevels.map(l=>[l.scope,new Map(l.pool.map(q=>[q.id,q.picture]))]));
 const quickSharkArt=new Map(sharkStarterPool.map(q=>[q.id,q.picture]));
 const validFormat=x=>typeof x==='string'&&Object.hasOwn(MATH_FORMATS,x);
@@ -30,11 +31,12 @@ const nonnegative=(x)=>Number.isSafeInteger(x)&&x>=0;
 const isTimestamp=x=>positive(x)&&x<=8640000000000000;
 const suitsCourse=r=>typeof r.course==='string'&&questionCountFor(r)!==null&&(['normal','practice'].includes(r.mode))&&(!quickShark(r)||r.mode==='practice')&&(r.course==='math'?r.input==='number':['roma','jis'].includes(r.input));
 const string=(v,max=256)=>typeof v==='string'&&v.length<=max;
-const activeQuestionsOK=a=>a.questions.length===questionCountFor(a)&&(!sharkRow(a)||new Set(a.questions.map(q=>q?.id)).size===a.questions.length)&&a.questions.every(q=>{
+const activeQuestionsOK=a=>a.questions.length===questionCountFor(a)&&(!(sharkRow(a)||a.course===FLAGS_ID)||new Set(a.questions.map(q=>q?.id)).size===a.questions.length)&&a.questions.every(q=>{
  if(!q||!string(q.id,128)||!positive(q.answerChars)||q.answerChars>100)return false;
  if(a.course==='math')return string(q.display)&&validFormat(q.defaultFormat)&&Array.isArray(q.formats)&&q.formats.length<=5&&q.formats.includes(q.defaultFormat)&&q.formats.every(validFormat)&&q.canonical?.format===q.defaultFormat&&Array.isArray(q.canonical.values)&&MATH_FORMATS[q.defaultFormat].fields.length===q.canonical.values.length&&q.canonical.values.every(x=>typeof x==='string'&&/^[0-9]+(?:[.][0-9]+)?$/.test(x));
  if(a.course==='birdpic'&&(!/^birds-omochi\/[a-z0-9-]+\.webp$/.test(q.picture)||!string(q.displayName,80)))return false;
  if(a.course==='sharkpic'&&((quickShark(a)?quickSharkArt:fullSharkArt.get(a.scope))?.get(q.id)!==q.picture||!string(q.displayName,80)))return false;
+ if(a.course===FLAGS_ID){const original=flagFromId(q.id);if(!original||q.picture!==original.picture||q.answer!==original.answer||q.displayName!==original.displayName||q.answerChars!==original.answerChars)return false;}
  if(a.course==='pref'&&!/^maps\/shape-(0[1-9]|[1-3][0-9]|4[0-7])\.svg$/.test(q.shape))return false;
  return (a.course==='pref'||string(q.display))&&typeof q.answer==='string'&&/^[ぁ-ゖー]+$/u.test(q.answer)&&Array.isArray(q.alternatives)&&q.alternatives.every(x=>typeof x==='string'&&/^[ぁ-ゖー]+$/u.test(x));
 });

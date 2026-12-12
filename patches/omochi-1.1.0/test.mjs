@@ -101,7 +101,7 @@ assert.notEqual(recordKey({...sharkMediumPool[0],input:'roma',mode:'normal'}),re
 assert(newStorage.includes('fullSharkArt.get(a.scope)'));
 assert(game.includes("query.get('level')"));
 const ogp=readFileSync(resolve(root,'index.html'),'utf8');
-assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.6'));
+assert(ogp.includes('property="og:image"')&&ogp.includes('src/ui/game.mjs?v=1.2.7'));
 console.log('Intermediate 10 validated; scope rankings stay separate and OGP preserved.');
 
 const {buildQuizDeck,remixQuiz}=await src('src/data/quiz.mjs');
@@ -111,7 +111,8 @@ const {glossaryCandidate}=await src('src/data/glossary.mjs');
 const {drawKanji50}=await src('src/data/kanji-draw.mjs');
 const {createMathRound,MATH_UNITS,gradeMath}=await src('src/data/math.mjs');
 const {kanaDisplay}=await src('src/core/model.mjs');
-const qp={pref:prefectures,math:createMathRound(MATH_UNITS.map(u=>u.id)).questions,kanji:drawKanji50(),fish,bug:glossaryCandidate.filter(x=>x.course==='bug'),bird:glossaryCandidate.filter(x=>x.course==='bird'),plant:glossaryCandidate.filter(x=>x.course==='plant'),birdpic:birdPicturePool,sharkpic:sharkPicturePool};
+const {flagsPool,FLAGS_ID,FLAGS_COUNT,FLAGS_SCOPE,flagFromId}=await src('src/data/flags.mjs');
+const qp={flagpic:flagsPool,pref:prefectures,math:createMathRound(MATH_UNITS.map(u=>u.id)).questions,kanji:drawKanji50(),fish,bug:glossaryCandidate.filter(x=>x.course==='bug'),bird:glossaryCandidate.filter(x=>x.course==='bird'),plant:glossaryCandidate.filter(x=>x.course==='plant'),birdpic:birdPicturePool,sharkpic:sharkPicturePool};
 for(const [course,pool] of Object.entries(qp)){
  const picked=new Set();
  for(let i=0;i<100;i++){
@@ -129,7 +130,7 @@ for(const [course,pool] of Object.entries(qp)){
  assert.equal(picked.size,pool.length,course);
 }
 assert.equal(buildQuizDeck({course:'sharkpic',pool:sharkMediumPool,random}).length,10);
-console.log('All nine quiz courses, complete source pool coverage, distinct questions and choices, correct options and review subsets checked.');
+console.log('All ten quiz courses, complete source pool coverage, distinct questions and choices, correct options and review subsets checked.');
 
 assert.equal(sharkAdvancedPool.length,10);
 assert.equal(new Set([...sharkPicturePool,...sharkMediumPool,...sharkAdvancedPool].map(q=>q.id)).size,30);
@@ -185,3 +186,34 @@ assert(game.includes("chooseQuiz(Number(e.key)-1)"));
 assert(game.includes("sfx('sfx-incorrect');play.errors++"));
 assert(readFileSync(resolve(root,'src/audio/engine.mjs'),'utf8').includes('manifest.json?v=1.2.6'));
 console.log('Quiz audio: guarded per-answer feedback, no simultaneous menu cue, preserved typing error, 230 ms two-pulse buzzer integrity verified.');
+
+const flagCreditsJson=JSON.parse(readFileSync(resolve(root,'assets/flags/credits.json'),'utf8'));
+assert.equal(flagsPool.length,30);
+assert.equal(FLAGS_COUNT,10);
+assert.equal(new Set(flagsPool.map(f=>f.iso)).size,30);
+assert.deepEqual(Object.fromEntries([...new Set(flagsPool.map(x=>x.region))].map(r=>[r,flagsPool.filter(x=>x.region===r).length])),{'アジア':9,'ヨーロッパ':7,'アフリカ':4,'北中米・カリブ':4,'南米':3,'オセアニア':3});
+assert.equal(flagCreditsJson.flags.length,30);
+for(const f of flagsPool){
+ const assets=flagCreditsJson.flags.find(x=>x.id===f.iso);
+ assert.equal(f.course,FLAGS_ID);assert.equal(f.scope,FLAGS_SCOPE);assert.equal(flagFromId(f.id),f);
+ assert(f.lon>=-180&&f.lon<=180&&f.lat>=-60&&f.lat<=85);
+ assert(isReading(f.answer));assert.equal(f.answerChars,countReading(f.answer));
+ for(const alias of f.alternatives){assert(isReading(alias));assert.equal(checkReading(alias,f).ok,true);}
+ const bytes=readFileSync(resolve(root,'assets',f.picture));
+ assert(bytes.toString().includes('<svg'));
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),assets.sha256);
+ assert(assets.width>=assets.height&&assets.height>0);
+}
+const flagReach=new Set();
+for(let i=0;i<100;i++){
+ const ids=draw(flagsPool,FLAGS_COUNT,random).map(x=>x.id);assert.equal(new Set(ids).size,10);for(const id of ids)flagReach.add(id);
+}
+assert.equal(flagReach.size,30);
+assert.equal((game.match(/\$\{relatedAfter\(/g)||[]).length,2);
+assert(game.includes('https://djnaoyaman.github.io/bpc-site/'));
+assert(game.includes('https://djnaoyaman.github.io/buncho-ureshi/game/'));
+assert(game.includes('https://djnaoyaman.github.io/sakanamushi/'));
+assert(game.includes('picPrompt(q)')&&game.includes('flagMiniMap(previousFlag)'));
+assert(newStorage.includes('r.scope===FLAGS_SCOPE?FLAGS_COUNT'));
+assert(readFileSync(resolve(root,'assets/flags/world-land.svg'),'utf8').includes('viewBox="0 0 720 290"'));
+console.log('World flags: 30 original SVGs, six region counts, typing/quiz decks, related results links and map checked.');
