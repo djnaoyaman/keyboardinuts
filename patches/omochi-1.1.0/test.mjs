@@ -217,3 +217,20 @@ assert(game.includes('picPrompt(q)')&&game.includes('flagMiniMap(previousFlag)')
 assert(newStorage.includes('r.scope===FLAGS_SCOPE?FLAGS_COUNT'));
 assert(readFileSync(resolve(root,'assets/flags/world-land.svg'),'utf8').includes('viewBox="0 0 720 290"'));
 console.log('World flags: 30 original SVGs, six region counts, typing/quiz decks, related results links and map checked.');
+
+const {needsKeyboardNotice}=await src('src/ui/device-notice.mjs');
+const deskMedia=query=>query==='(any-pointer: fine)';
+const touchMedia=query=>query==='(hover: none) and (pointer: coarse)';
+const bothMedia=()=>true;
+assert(needsKeyboardNotice({userAgent:'iPhone',maxTouchPoints:5},touchMedia));
+assert(needsKeyboardNotice({userAgent:'Mozilla Macintosh',platform:'MacIntel',maxTouchPoints:5},deskMedia));
+assert(needsKeyboardNotice({userAgent:'Mozilla Android Tablet',maxTouchPoints:5},touchMedia));
+assert(needsKeyboardNotice({userAgent:'X11; Linux x86_64',maxTouchPoints:5},touchMedia));
+assert(needsKeyboardNotice({userAgentData:{mobile:true}},deskMedia));
+assert(!needsKeyboardNotice({userAgent:'Windows NT',maxTouchPoints:10},bothMedia));
+assert(!needsKeyboardNotice({userAgent:'Windows NT',maxTouchPoints:0},deskMedia));
+assert(!needsKeyboardNotice({userAgent:'Macintosh',platform:'MacIntel',maxTouchPoints:0},deskMedia));
+assert(ogp.includes('id="keyboard-device-notice"')&&ogp.includes('パソコンのキーボードであそんでね！'));
+assert(ogp.indexOf('id="keyboard-device-notice"')<ogp.indexOf('<main'));
+assert(ogp.includes('src/ui/device-notice.mjs?v=1.2.8'));
+console.log('Keyboard notice: mobile, touch-only tablet and iPad Desktop Mode; no notice on desktop PCs or touch laptops.');

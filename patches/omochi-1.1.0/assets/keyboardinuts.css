@@ -160,3 +160,11 @@
  .quiz-feedback .flag-world{grid-area:1 / 2 / 5 / 3;margin:0;max-width:320px;justify-self:end}
  .quiz-shell:has(.flag-world) .flag-picture img{max-height:min(22vh,150px)}
 }
+
+/* Welcome note for devices without a typical desktop keyboard setup. */
+.device-notice[hidden]{display:none}
+.device-notice{width:min(94%,58rem);margin:.65rem auto .15rem;padding:.66rem clamp(.65rem,2.4vw,1.1rem);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.65rem;color:#48271b;background:#fff7dd;border:2px solid #895038;border-radius:1rem;box-shadow:0 3px #a8774e}
+.device-notice svg{width:2.05rem;height:2.05rem;padding:.18rem;color:#365d42;background:#e2f1d9;border:1px solid #6c8666;border-radius:.55rem}
+.device-notice strong{display:block;font-size:clamp(.98rem,2.7vw,1.18rem);font-weight:900;line-height:1.35}
+.device-notice p{margin:.12rem 0 0;font-size:clamp(.83rem,2.35vw,.97rem);line-height:1.45}
+.device-notice:not([hidden]) + #main > .title-card{min-height:calc(100svh - 6.2rem)}
