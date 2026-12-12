@@ -1,5 +1,5 @@
 import {buildQuizDeck,remixQuiz} from '../data/quiz.mjs?v=1.2.3';
-import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs';
+import {allowAudio,audioScene,configureAudio,soundCatalog,sfx} from '../audio/engine.mjs?v=1.2.5';
 import {store} from '../storage/store.mjs?v=1.2.4';
 import {birdPicturePool,BIRD_PICTURE_ID,BIRD_PICTURE_COUNT,BIRD_GUIDE} from '../data/bird-picture.mjs?v=1.1.1';
 import {sharkPicturePool,sharkStarterPool,SHARK_PICTURE_ID,SHARK_PICTURE_COUNT,SHARK_STARTER_SCOPE,sharkLevels,sharkLevelFromScope} from '../data/shark-picture.mjs?v=1.2.4';
@@ -14,7 +14,7 @@ const main=document.querySelector('#main');
 const allFacilities=[
  ['pref','都道府県',47,29,25],['math','計算',20,49,21],['kanji','漢字の読み',50,68,26],['fish','魚',10,83,41],
  ['bug','虫',10,84,59],['bird','鳥',10,73,73],['plant','植物',10,51,81],
- [BIRD_PICTURE_ID,'鳥の絵あて',BIRD_PICTURE_COUNT,28,74],[SHARK_PICTURE_ID,'サメの絵あて',SHARK_PICTURE_COUNT,15,57],['soon3','じゅんび中',0,15,42]
+ [BIRD_PICTURE_ID,'鳥の絵あて',BIRD_PICTURE_COUNT,28,74],[SHARK_PICTURE_ID,'サメの絵あて',SHARK_PICTURE_COUNT,15,61],['soon3','じゅんび中',0,15,39]
 ];
 const available=new Set(['pref','math','kanji','fish','bug','bird','plant',...(birdPicturePool.length>=BIRD_PICTURE_COUNT?[BIRD_PICTURE_ID]:[]),...(sharkPicturePool.length>=SHARK_PICTURE_COUNT?[SHARK_PICTURE_ID]:[])]);
 const sprites={pref:'pref',math:'math',kanji:'book',fish:'fish',bug:'bug',bird:'bird',plant:'plant',birdpic:'bird',sharkpic:'fish',soon3:'soon'};
@@ -125,7 +125,8 @@ function showQuiz(){
 }
 function chooseQuiz(i){
  if(phase!=='quiz'||quiz.chosen!==null||!Number.isInteger(i)||i<0||i>3)return;
- quiz.chosen=i; const item=quiz.deck[quiz.index];quiz.answers.push({item,correct:item.choices[i].correct});
+ quiz.chosen=i; const item=quiz.deck[quiz.index],correct=item.choices[i].correct;quiz.answers.push({item,correct});
+ void allowAudio().then(()=>sfx(correct?'sfx-correct':'sfx-quiz-retry'));
  showQuiz();
 }
 function nextQuiz(){
@@ -316,7 +317,7 @@ function activate(id){const el=main.querySelector('[data-facility="'+id+'"]');if
 main.addEventListener('click',async e=>{
  const facility=e.target.closest('[data-facility]');if(facility)return activate(facility.dataset.facility);
  const t=e.target.closest('[data-act]')?.dataset.act;if(!t)return;
- void allowAudio();sfx('sfx-menu');
+ if(!t.startsWith('quiz-choice-')){void allowAudio();sfx('sfx-menu');}
  try{
  if(t==='enter-island'){settings.seenIntro=true;await database.putSettings({seenIntro:true});if(sharkCourse())prep();else home();}
  else if(t==='title-settings'){setting();}
