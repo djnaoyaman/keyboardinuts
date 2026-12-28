@@ -67,9 +67,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Recreate the deployed artifact and verify public bytes
+      - name: Recreate the deployed artifact
         env:
           BASE_URL: https://djnaoyaman.github.io/keyboardinuts/
         run: |
           bash -euo pipefail .mina/extract.sh
-          python3 .mina/live.py
+      - run: python3 .mina/live.py
+        env:
+          GH_TOKEN: ${{ github.token }}
