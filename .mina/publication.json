@@ -1,0 +1,43 @@
+{
+  "version": "2.1.0",
+  "site_url": "https://djnaoyaman.github.io/keyboardinuts/",
+  "source_mode": "generated",
+  "source": [
+    "keyboardinuts-static.zip",
+    "patches/"
+  ],
+  "public_root": "_site",
+  "analytics_mode": "search-only",
+  "build_commands": [
+    [
+      "bash",
+      "-euo",
+      "pipefail",
+      ".mina/extract.sh"
+    ]
+  ],
+  "exclude": [],
+  "required_files": [
+    "index.html",
+    "sitemap.xml",
+    "robots.txt",
+    "404.html"
+  ],
+  "required_repo_files": [
+    ".github/workflows/pages.yml",
+    "keyboardinuts-static.zip",
+    "patches/ticket-1.0.1/SHA256SUMS",
+    "patches/omochi-1.1.0/SHA256SUMS"
+  ],
+  "live_samples": [
+    "revision.txt",
+    "courses/fish/index.html",
+    "courses/kanji/index.html",
+    "assets/audio/manifest.json",
+    "src/ui/game.mjs"
+  ],
+  "samples": [
+    "courses/fish/index.html",
+    "courses/kanji/index.html"
+  ]
+}
