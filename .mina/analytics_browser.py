@@ -28,8 +28,8 @@ def verify(browser,root,width=1366,fixture=False):
             return route.fulfill(status=200,content_type='text/javascript' if u.path.endswith('.mjs') else 'text/css',body='')
         if not target.is_relative_to(root) or not target.is_file():return route.fulfill(status=404,body='Missing')
         return route.fulfill(path=target)
-    def context(init=''):
-        c=browser.new_context(viewport={'width':width,'height':860},service_workers='block',reduced_motion='reduce',user_agent='MINA isolated synthetic reader')
+    def context(init='',agent='MINA isolated synthetic reader'):
+        c=browser.new_context(viewport={'width':width,'height':860},service_workers='block',reduced_motion='reduce',user_agent=agent)
         c.add_init_script(init)
         c.route('**/*',serve)
         return c
@@ -97,6 +97,23 @@ def verify(browser,root,width=1366,fixture=False):
       ('automation webdriver',GRANT,PATH),
       ('production',OVERRIDE+GRANT+";localStorage.setItem('mina:production','1')",PATH),
       ('generic deny',OVERRIDE+GRANT+";localStorage.setItem('analytics_consent','denied')",PATH),
+      ('session generic deny',OVERRIDE+GRANT+";sessionStorage.setItem('analytics_consent','denied')",PATH),
+      ('case varied generic deny',OVERRIDE+GRANT+";localStorage.setItem('ANALYTICS_CONSENT','DENIED')",PATH),
+      ('opt-out TRUE',OVERRIDE+GRANT+";localStorage.setItem('mina:opt-out','TRUE')",PATH),
+      ('opt-out yes',OVERRIDE+GRANT+";sessionStorage.setItem('mina:opt-out','yes')",PATH),
+      ('case varied opt-out',OVERRIDE+GRANT+";localStorage.setItem('MINA:OPT-OUT','YeS')",PATH),
+      ('session preview',OVERRIDE+GRANT+";sessionStorage.setItem('mina:preview','1')",PATH),
+      ('case varied production',OVERRIDE+GRANT+";localStorage.setItem('MINA:PRODUCTION','TrUe')",PATH),
+      ('test storage',OVERRIDE+GRANT+";sessionStorage.setItem('MINA:TEST','on')",PATH),
+      ('cross-site debug storage',OVERRIDE+GRANT+";sessionStorage.setItem('sanrei_analytics_debug','1')",PATH),
+      ('internal cookie',OVERRIDE+GRANT+";document.cookie='mina.kikizake.internal=1; path=/'",PATH),
+      ('case varied internal cookie',OVERRIDE+GRANT+";document.cookie='MINA.KIKIZAKE.INTERNAL=TRUE; path=/'",PATH),
+      ('case varied cookie deny',OVERRIDE+GRANT+";document.cookie='ANALYTICS_CONSENT=DENIED; path=/'",PATH),
+      ('production cookie',OVERRIDE+GRANT+";document.cookie='mina_internal=yes; path=/'",PATH),
+      ('ChatGPT-User UA',OVERRIDE+GRANT+";Object.defineProperty(navigator,'userAgent',{get:()=> 'ChatGPT-User'})",PATH),
+      ('Google-InspectionTool UA',OVERRIDE+GRANT+";Object.defineProperty(navigator,'userAgent',{get:()=> 'Google-InspectionTool'})",PATH),
+      ('Playwright UA',OVERRIDE+GRANT+";Object.defineProperty(navigator,'userAgent',{get:()=> 'Playwright'})",PATH),
+      ('case varied GA disable',OVERRIDE+GRANT+";window['GA-DISABLE-G-OLD']=true",PATH),
       ('GPC',OVERRIDE+GRANT+";Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true})",PATH),
       ('DNT',OVERRIDE+GRANT+";Object.defineProperty(navigator,'doNotTrack',{get:()=> '1'})",PATH),
       ('storage inaccessible',OVERRIDE+"Object.defineProperty(window,'localStorage',{get:()=>{throw Error('blocked')}})",PATH),
@@ -115,6 +132,15 @@ def verify(browser,root,width=1366,fixture=False):
             goto(p)
             assert events(p)==[] and len(expected_requests)==13,(label,'after normalization')
         c.close()
+    # A preview flag must remain excluded even after deletion and an ordinary reload.
+    c=context(OVERRIDE+GRANT+";if(!sessionStorage.getItem('fixture-preview-removed'))sessionStorage.setItem('mina:preview','1')")
+    p=c.new_page();goto(p)
+    assert events(p)==[] and len(expected_requests)==13
+    p.evaluate("sessionStorage.setItem('fixture-preview-removed','1');sessionStorage.removeItem('mina:preview')")
+    goto(p)
+    assert events(p)==[] and len(expected_requests)==13
+    assert p.locator('[data-mina-guardian]').is_disabled()
+    c.close()
     # No connection to actual GTM/GA, including configured fake tag.
     assert not unexpected,unexpected
     print('MINA guardian-consent browser:',len(ROUTES),'routes,',len(blocked),'blocked cases, revoke/regrant and exact payload OK',flush=True)
