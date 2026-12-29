@@ -41,7 +41,7 @@ def verify(browser,root,width=1366,fixture=False):
         detail=p.locator('[data-mina-parent]')
         if detail.count() and detail.get_attribute('open') is None:detail.locator('summary').click()
     def assert_event(p,route):
-        p.wait_for_function("window.__minaFakeLoaded===true")
+        p.wait_for_function("() => window.__minaFakeLoaded===true")
         e=events(p)
         expected={'site_id':'keyboardinuts','site_category':'education','content_group':'typing_game',
           'page_location':SITE_ORIGIN+route,'page_title':'すいのキーボードーナッツ','page_referrer':'','send_to':'G-H8FLV1B8H1'}
