@@ -141,6 +141,19 @@ def verify(browser,root,width=1366,fixture=False):
     assert events(p)==[] and len(expected_requests)==13
     assert p.locator('[data-mina-guardian]').is_disabled()
     c.close()
+    # The window production marker is also a tab-scoped latch, even after the
+    # same document clears the transient flag and dispatches pageshow.
+    c=context(OVERRIDE+GRANT+";if(!sessionStorage.getItem('fixture-global-removed'))window.__MINA_INTERNAL__=true")
+    p=c.new_page();goto(p)
+    assert events(p)==[] and len(expected_requests)==13
+    assert p.evaluate("sessionStorage.getItem('mina:keyboardinuts:exclude')")=='1'
+    p.evaluate("sessionStorage.setItem('fixture-global-removed','1');delete window.__MINA_INTERNAL__;window.dispatchEvent(new Event('pageshow'))")
+    assert events(p)==[] and len(expected_requests)==13
+    assert p.locator('[data-mina-guardian]').is_disabled()
+    goto(p)
+    assert events(p)==[] and len(expected_requests)==13
+    assert p.locator('[data-mina-guardian]').is_disabled()
+    c.close()
     # No connection to actual GTM/GA, including configured fake tag.
     assert not unexpected,unexpected
     print('MINA guardian-consent browser:',len(ROUTES),'routes,',len(blocked),'blocked cases, revoke/regrant and exact payload OK',flush=True)
