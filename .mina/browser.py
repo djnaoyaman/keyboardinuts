@@ -4,6 +4,7 @@ from urllib.parse import urlsplit,unquote,quote
 from pathlib import Path
 import json,os
 from risk import tree,HTML
+from analytics_browser import verify as verify_consent
 cfg=json.loads(Path(__file__).with_name('publication.json').read_text())
 plan=json.loads((Path(os.environ['RUNNER_TEMP'])/'mina-risk.json').read_text())
 root=Path(cfg['public_root']).resolve()
@@ -50,4 +51,5 @@ with sync_playwright() as pw:
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'),('overflow',width,p)
             assert not errors,(p,errors)
         print(engine.name,width,len(pages),'OK',flush=True)
+        if cfg["analytics_mode"]=="consent":verify_consent(browser,root,width)
         browser.close()
