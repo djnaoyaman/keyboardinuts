@@ -45,7 +45,7 @@
   function allowed() {
     try{
       // Legacy course/query links still work but are not measured. Never send a raw query, hash, or referrer.
-      if(isOn(sessionStorage.getItem(LOCK))||location.search||(location.hash&&location.hash!=='#main'))locked=true;
+      if(isOn(sessionStorage.getItem(LOCK))||window.__MINA_INTERNAL__||location.search||(location.hash&&location.hash!=='#main'))locked=true;
       const storageDeny=storageBlocked(localStorage), sessionDeny=storageBlocked(sessionStorage), cookieDeny=cookieBlocked();
       if(locked)sessionStorage.setItem(LOCK,'1');
       const deny=window[DISABLE]&&!stopped;
