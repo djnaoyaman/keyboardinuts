@@ -1,0 +1,179 @@
+{
+  "site": "keyboardinuts",
+  "old_contract": {
+    "version": "2.1.0",
+    "site_url": "https://djnaoyaman.github.io/keyboardinuts/",
+    "source_mode": "generated",
+    "source": [
+      "keyboardinuts-static.zip",
+      "patches/"
+    ],
+    "public_root": "_site",
+    "analytics_mode": "search-only",
+    "build_commands": [
+      [
+        "bash",
+        "-euo",
+        "pipefail",
+        ".mina/extract.sh"
+      ]
+    ],
+    "exclude": [],
+    "required_files": [
+      "index.html",
+      "sitemap.xml",
+      "robots.txt",
+      "404.html"
+    ],
+    "required_repo_files": [
+      ".github/workflows/pages.yml",
+      "keyboardinuts-static.zip",
+      "patches/ticket-1.0.1/SHA256SUMS",
+      "patches/omochi-1.1.0/SHA256SUMS"
+    ],
+    "live_samples": [
+      "revision.txt",
+      "courses/fish/index.html",
+      "courses/kanji/index.html",
+      "assets/audio/manifest.json",
+      "src/ui/game.mjs"
+    ],
+    "samples": [
+      "courses/fish/index.html",
+      "courses/kanji/index.html"
+    ]
+  },
+  "new_contract": {
+    "version": "2.1.0",
+    "site_url": "https://djnaoyaman.github.io/keyboardinuts/",
+    "source_mode": "generated",
+    "source": [
+      "keyboardinuts-static.zip",
+      "patches/"
+    ],
+    "public_root": "_site",
+    "analytics_mode": "consent",
+    "build_commands": [
+      [
+        "bash",
+        "-euo",
+        "pipefail",
+        ".mina/extract.sh"
+      ]
+    ],
+    "exclude": [],
+    "required_files": [
+      "index.html",
+      "sitemap.xml",
+      "robots.txt",
+      "404.html",
+      "assets/mina-privacy.js",
+      "assets/mina-privacy.css"
+    ],
+    "required_repo_files": [
+      ".github/workflows/pages.yml",
+      "keyboardinuts-static.zip",
+      "patches/ticket-1.0.1/SHA256SUMS",
+      "patches/omochi-1.1.0/SHA256SUMS",
+      ".mina/analytics.py",
+      ".mina/analytics_browser.py",
+      ".mina/contract_transition.py",
+      ".mina/transition-seal.json"
+    ],
+    "live_samples": [
+      "revision.txt",
+      "courses/fish/index.html",
+      "courses/kanji/index.html",
+      "assets/audio/manifest.json",
+      "src/ui/game.mjs",
+      "assets/mina-privacy.js",
+      "assets/mina-privacy.css"
+    ],
+    "samples": [
+      "courses/fish/index.html",
+      "courses/kanji/index.html"
+    ]
+  },
+  "guards": [
+    ".github/workflows/mina-publication.yml",
+    ".github/workflows/pages.yml",
+    ".mina/analytics.py",
+    ".mina/analytics_browser.py",
+    ".mina/browser.py",
+    ".mina/contract_transition.py",
+    ".mina/extract.sh",
+    ".mina/live.py",
+    ".mina/production.py",
+    ".mina/publish_guard.py",
+    ".mina/release.py",
+    ".mina/risk.py",
+    ".mina/test_risk.py",
+    ".mina/transition-seal.json"
+  ],
+  "delta": {
+    ".mina/publication.json": {
+      "before": "cae65bdbc796e8670e628b4d93f7fecafba4062d",
+      "after": "099a169d08b1ecec5628fc85ba6eec2c13cdbc81"
+    },
+    "README.md": {
+      "before": "7b2da349c5d7ed238fccc0e7bb45f13d6d593c81",
+      "after": "fe64cdd70bfaccf6a77dc88f4e567003771f750d"
+    },
+    "patches/omochi-1.1.0/SHA256SUMS": {
+      "before": "bca1cb35d19c4bf83edfb2fcda64f1ba2766d304",
+      "after": "5a761e147b9768c072018d8df811301f1ec183ea"
+    },
+    "patches/omochi-1.1.0/assets/mina-privacy.css": {
+      "before": null,
+      "after": "47729c52b009cb4258bfec06630f1c8490332977"
+    },
+    "patches/omochi-1.1.0/assets/mina-privacy.js": {
+      "before": null,
+      "after": "14042737d36f253b4b7a26c3378f707335176e97"
+    },
+    "patches/omochi-1.1.0/courses/bird-picture/index.html": {
+      "before": "de76df41c510a3c402866d6f439e35e8d9ede01d",
+      "after": "8a872ede4e5b6364c484051cad5958215cd3780e"
+    },
+    "patches/omochi-1.1.0/courses/birds/index.html": {
+      "before": "ce44d54dda4692ee1c7178e3bc60764a40f22809",
+      "after": "0042b4baa5e2f6d1d8f05a461e8dd142d10b0f62"
+    },
+    "patches/omochi-1.1.0/courses/fish/index.html": {
+      "before": "94ac97d8f4e3a468449712f26752229e44c49fad",
+      "after": "e6401d5028f10d39727878e363ea908d084f3447"
+    },
+    "patches/omochi-1.1.0/courses/insects/index.html": {
+      "before": "0c8977e961c7912145fed56c6ae755491c7a35d3",
+      "after": "c3ccc7d1b1778849d20475b2bdcde02edc46fa33"
+    },
+    "patches/omochi-1.1.0/courses/kanji/index.html": {
+      "before": "5cfd3a5d485dadef785a8bf29c53399e31c1f844",
+      "after": "9230be6380bca277933aba3a7a8e285d52f3a6a6"
+    },
+    "patches/omochi-1.1.0/courses/math/index.html": {
+      "before": "8405c866f73e2cd89041d492c301a5902e9e12e1",
+      "after": "75ae62e5641df9688523dedc0449010159d46b45"
+    },
+    "patches/omochi-1.1.0/courses/plants/index.html": {
+      "before": "22f55cebed7c58a71109799ee3403d0cd7bd4e6c",
+      "after": "bef4263478760cb40af7bd653cc45b1b6a8abfe8"
+    },
+    "patches/omochi-1.1.0/courses/prefectures/index.html": {
+      "before": "daa6c4d93c046b9c60d81a0d1c2f5e80a14038b4",
+      "after": "541b8c661e70af28a8cc0d39e0679352343117b8"
+    },
+    "patches/omochi-1.1.0/courses/shark-picture/index.html": {
+      "before": "7c0e3f2775ac5552cd426310317d8a5148279efd",
+      "after": "89097b4428bb296063f54f0873c9436819210b92"
+    },
+    "patches/omochi-1.1.0/courses/world-flags/index.html": {
+      "before": "b7bd987d1d02ce4403f22b3a13ac134ccec18159",
+      "after": "f84fc9c798e4161a48c21c3512a0b7cf4bddb82c"
+    },
+    "patches/omochi-1.1.0/index.html": {
+      "before": "cfebe80ee622f787e076b7d30774a3eb56e9bcfd",
+      "after": "a921bdb33a65045f51559d3698881050af574968"
+    }
+  }
+}
