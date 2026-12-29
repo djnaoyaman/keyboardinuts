@@ -17,11 +17,35 @@
   let locked=false, started=false, stopped=false, failed=false, sent=false;
   const isOn=v=>/^(?:1|true|yes|on)$/i.test(String(v??'').trim());
   const isDenied=v=>String(v??'').trim().toLowerCase()==='denied';
+  // Explicit production/test markers alone create the shared same-tab lock.
+  // Ordinary game inputs, anchors and opt-outs stay local; they are not QA markers.
+  const explicitProduction=k=>/^(?:preview|debug|qa|test|gtm_|mina_internal|mina_preview)/i.test(k) ||
+    /^(?:analytics|release|gtm|gtag)(?:$|[-_])/i.test(k);
+  const productionParams=raw=>[...new URLSearchParams(raw)].some(([k,v])=>
+    explicitProduction(k)||(/^via$/i.test(k)&&/^test$/i.test(v)));
+  function shareProduction(){
+    locked=true;
+    sessionStorage.setItem('mina:preview','1');
+    sessionStorage.setItem('mina:production','1');
+  }
+  function observeProduction(){
+    if(window.__MINA_INTERNAL__||productionParams(location.search))shareProduction();
+    const raw=location.hash.slice(1).replace(/^\/+/,'');
+    // For normal fragment parameters do not decode values into new separators.
+    // A separately encoded legacy fragment/path can contain its own "?test=1".
+    let fragment=raw;
+    if(!/[?=&]/.test(raw)){
+      try{fragment=decodeURIComponent(raw).replace(/^\/+/,'');}catch{}
+    }
+    const query=fragment.includes('?')?fragment.slice(fragment.indexOf('?')+1):fragment;
+    const key=fragment.split(/[?=&]/,1)[0];
+    if(productionParams(query)||explicitProduction(key))shareProduction();
+  }
   function forbidden(k,v){
     k=String(k).trim().toLowerCase();
     if(isInternal(k)&&isOn(v)){
       // Production/preview exclusion lasts for this tab even after its flag is removed.
-      if(isProduction(k))locked=true;
+      if(isProduction(k))shareProduction();
       return true;
     }
     return k==='analytics_consent'&&isDenied(v);
@@ -46,6 +70,7 @@
     try{
       // Legacy course/query links still work but are not measured. Never send a raw query, hash, or referrer.
       if(isOn(sessionStorage.getItem(LOCK))||window.__MINA_INTERNAL__||location.search||(location.hash&&location.hash!=='#main'))locked=true;
+      observeProduction();
       const storageDeny=storageBlocked(localStorage), sessionDeny=storageBlocked(sessionStorage), cookieDeny=cookieBlocked();
       if(locked)sessionStorage.setItem(LOCK,'1');
       const deny=window[DISABLE]&&!stopped;
@@ -58,7 +83,7 @@
         Object.keys(window).some(k=>/^ga-disable-/i.test(k)&&k!==DISABLE&&window[k]) ||
         storageDeny || sessionDeny || cookieDeny) return false;
       return true;
-    }catch{return false;}
+    }catch{locked=true;try{sessionStorage.setItem(LOCK,'1');}catch{}return false;}
   }
   function state(){try{return !allowed()?'blocked':localStorage.getItem(KEY)==='guardian-granted'?'granted':'denied';}catch{return 'blocked';}}
   function stop(){if(started){window[DISABLE]=true;stopped=true;}}

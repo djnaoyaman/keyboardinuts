@@ -37,6 +37,8 @@ def verify(browser,root,width=1366,fixture=False):
         response=p.goto(SITE_ORIGIN+path,wait_until='load',timeout=25000)
         return response
     def events(p): return p.evaluate(EVENTS)
+    def assert_shared(p,marked):
+        assert p.evaluate("() => [sessionStorage.getItem('mina:preview'),sessionStorage.getItem('mina:production')]")==(['1','1'] if marked else [None,None])
     def toggle(p):
         detail=p.locator('[data-mina-parent]')
         if detail.count() and detail.get_attribute('open') is None:detail.locator('summary').click()
@@ -82,6 +84,7 @@ def verify(browser,root,width=1366,fixture=False):
     p.locator('[data-mina-deny]').click()
     assert p.evaluate("window['ga-disable-G-H8FLV1B8H1']") is True
     assert p.evaluate("localStorage.getItem('"+KEY+"')")=='denied'
+    assert_shared(p,False)
     p.locator('[data-mina-guardian]').check();p.locator('[data-mina-allow]').click()
     assert len(events(p))==1 and len(expected_requests)==12
     assert p.locator('[data-mina-status]').inner_text()=='再読み込み後にオン'
@@ -123,21 +126,46 @@ def verify(browser,root,width=1366,fixture=False):
       ('legacy course deep link',OVERRIDE+GRANT,PATH+'?course=flagpic'),
       ('free-input',OVERRIDE+GRANT,PATH+'?q=DO_NOT_SEND'),
       ('GTM preview',OVERRIDE+GRANT,PATH+'?gtm_preview=123'),
+      ('GTM auth',OVERRIDE+GRANT,PATH+'?gtm_auth=123'),
+      ('via test',OVERRIDE+GRANT,PATH+'?via=TEST'),
+      ('release preview',OVERRIDE+GRANT,PATH+'?release=preview'),
+      ('hash encoded path',OVERRIDE+GRANT,PATH+'#art%3Ftest%3D1'),
+      ('hash encoded marker',OVERRIDE+GRANT,PATH+'#%70review'),
+      ('hash slash marker',OVERRIDE+GRANT,PATH+'#/PREVIEW'),
+      ('hash debug query',OVERRIDE+GRANT,PATH+'#art?gtm_auth=x'),
+      ('ordinary hash',OVERRIDE+GRANT,PATH+'#ordinary'),
+      ('ordinary query with test value',OVERRIDE+GRANT,PATH+'?q=preview'),
+      ('ordinary encoded value',OVERRIDE+GRANT,PATH+'#q=foo%26preview%3D1'),
+      ('ordinary hash keyword',OVERRIDE+GRANT,PATH+'#art?keyword=qa'),
+      ('query no-track',OVERRIDE+GRANT,PATH+'?mina_no_track=1'),
+      ('no-track cookie',OVERRIDE+GRANT+";document.cookie='mina_no_track=YES; path=/'",PATH),
       ('unknown',OVERRIDE+GRANT,PATH+'unknown/'),
     ]
+    # Only explicit staging/test signals may establish a shared MINA tab lock.
+    # Verify the same-tab shared lock independently of this game's own marker.
+    shared={'production','session preview','case varied production','test storage','cross-site debug storage',
+            'internal cookie','case varied internal cookie','production cookie','preview','production hash',
+            'GTM preview','GTM auth','via test','release preview','hash encoded path','hash encoded marker',
+            'hash slash marker','hash debug query'}
     for label,setup,r in blocked:
         c=context(setup);p=c.new_page();goto(p,r)
         assert events(p)==[] and len(expected_requests)==13,label
+        assert_shared(p,label in shared)
         if '?' in r or '#' in r:
+            if label in shared:
+                p.evaluate("sessionStorage.removeItem('mina:keyboardinuts:exclude')")
             goto(p)
             assert events(p)==[] and len(expected_requests)==13,(label,'after normalization')
+            assert_shared(p,label in shared)
         c.close()
     # A preview flag must remain excluded even after deletion and an ordinary reload.
     c=context(OVERRIDE+GRANT+";if(!sessionStorage.getItem('fixture-preview-removed'))sessionStorage.setItem('mina:preview','1')")
     p=c.new_page();goto(p)
     assert events(p)==[] and len(expected_requests)==13
+    assert_shared(p,True)
     p.evaluate("sessionStorage.setItem('fixture-preview-removed','1');sessionStorage.removeItem('mina:preview')")
     goto(p)
+    assert_shared(p,True)
     assert events(p)==[] and len(expected_requests)==13
     assert p.locator('[data-mina-guardian]').is_disabled()
     c.close()
@@ -147,6 +175,7 @@ def verify(browser,root,width=1366,fixture=False):
     p=c.new_page();goto(p)
     assert events(p)==[] and len(expected_requests)==13
     assert p.evaluate("sessionStorage.getItem('mina:keyboardinuts:exclude')")=='1'
+    assert_shared(p,True)
     p.evaluate("sessionStorage.setItem('fixture-global-removed','1');delete window.__MINA_INTERNAL__;window.dispatchEvent(new Event('pageshow'))")
     assert events(p)==[] and len(expected_requests)==13
     assert p.locator('[data-mina-guardian]').is_disabled()
@@ -154,6 +183,17 @@ def verify(browser,root,width=1366,fixture=False):
     assert events(p)==[] and len(expected_requests)==13
     assert p.locator('[data-mina-guardian]').is_disabled()
     c.close()
+    # A private answer or ordinary anchor may not globally mark the tab.
+    # A later explicit test signal must stop this page and persist after reload.
+    c=context(OVERRIDE+GRANT);p=c.new_page();goto(p,PATH+'#main')
+    assert_event(p,PATH);assert len(expected_requests)==14;assert_shared(p,False)
+    p.evaluate("location.hash='test=1'")
+    p.wait_for_function("() => window['ga-disable-G-H8FLV1B8H1']===true")
+    assert len(events(p))==1 and len(expected_requests)==14;assert_shared(p,True)
+    p.evaluate("sessionStorage.removeItem('mina:keyboardinuts:exclude')")
+    goto(p,ROUTES[1]);assert events(p)==[] and len(expected_requests)==14;assert_shared(p,True)
+    c.close()
     # No connection to actual GTM/GA, including configured fake tag.
     assert not unexpected,unexpected
+    print('MINA shared tab gate:',len(shared),'explicit production/test cases; normal input/opt-out do not share; post-consent latch and normalization verified',flush=True)
     print('MINA guardian-consent browser:',len(ROUTES),'routes,',len(blocked),'blocked cases, revoke/regrant and exact payload OK',flush=True)
