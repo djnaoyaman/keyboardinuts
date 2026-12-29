@@ -121,7 +121,7 @@
     },
     "patches/omochi-1.1.0/SHA256SUMS": {
       "before": "bca1cb35d19c4bf83edfb2fcda64f1ba2766d304",
-      "after": "1907c195808f8c34ec1fdd36ea99c5167f7d142b"
+      "after": "668a70974aecd0751a99d8b565d6bcdf2ffa3577"
     },
     "patches/omochi-1.1.0/assets/mina-privacy.css": {
       "before": null,
@@ -129,7 +129,7 @@
     },
     "patches/omochi-1.1.0/assets/mina-privacy.js": {
       "before": null,
-      "after": "e943303537c002a0714deace35460b686371611f"
+      "after": "55d00a1ee7e65eac04c932bae4b8667155dc320e"
     },
     "patches/omochi-1.1.0/courses/bird-picture/index.html": {
       "before": "de76df41c510a3c402866d6f439e35e8d9ede01d",
