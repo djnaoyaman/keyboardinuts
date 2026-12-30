@@ -28,18 +28,24 @@
     sessionStorage.setItem('mina:preview','1');
     sessionStorage.setItem('mina:production','1');
   }
+  // Parse raw fragment structure before decoding: an encoded value must not
+  // impersonate an independent preview parameter. A wholly encoded legacy
+  // fragment is unwrapped once; decode individual keys, not ordinary values.
+  function fragmentInfo(hash){
+    let fragment=String(hash||'').replace(/^#/,'').replace(/^\/+/, '');
+    let malformed=false;
+    const decode=value=>{try{return decodeURIComponent(value);}catch{malformed=true;return value;}};
+    if(!/[?=&]/.test(fragment))fragment=decode(fragment).replace(/^\/+/, '');
+    const question=fragment.indexOf('?');
+    const before=question>=0?fragment.slice(0,question):fragment;
+    const query=question>=0&&!/[=&]/.test(before)?fragment.slice(question+1):fragment;
+    const key=decode(before.split(/[=&]/,1)[0]);
+    return {fragment,query,key,malformed};
+  }
   function observeProduction(){
     if(window.__MINA_INTERNAL__||productionParams(location.search))shareProduction();
-    const raw=location.hash.slice(1).replace(/^\/+/,'');
-    // For normal fragment parameters do not decode values into new separators.
-    // A separately encoded legacy fragment/path can contain its own "?test=1".
-    let fragment=raw;
-    if(!/[?=&]/.test(raw)){
-      try{fragment=decodeURIComponent(raw).replace(/^\/+/,'');}catch{}
-    }
-    const query=fragment.includes('?')?fragment.slice(fragment.indexOf('?')+1):fragment;
-    const key=fragment.split(/[?=&]/,1)[0];
-    if(productionParams(query)||explicitProduction(key))shareProduction();
+    const info=fragmentInfo(location.hash);
+    if(productionParams(info.query)||explicitProduction(info.key))shareProduction();
   }
   function forbidden(k,v){
     k=String(k).trim().toLowerCase();
