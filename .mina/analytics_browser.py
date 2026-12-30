@@ -131,11 +131,16 @@ def verify(browser,root,width=1366,fixture=False):
       ('release preview',OVERRIDE+GRANT,PATH+'?release=preview'),
       ('hash encoded path',OVERRIDE+GRANT,PATH+'#art%3Ftest%3D1'),
       ('hash encoded marker',OVERRIDE+GRANT,PATH+'#%70review'),
+      ('hash partial encoded marker',OVERRIDE+GRANT,PATH+'#%70review?x=1'),
+      ('hash malformed with marker',OVERRIDE+GRANT,PATH+'#%broken?preview=1'),
+      ('search marker with malformed hash',OVERRIDE+GRANT,PATH+'?preview=1#%broken'),
       ('hash slash marker',OVERRIDE+GRANT,PATH+'#/PREVIEW'),
       ('hash debug query',OVERRIDE+GRANT,PATH+'#art?gtm_auth=x'),
       ('ordinary hash',OVERRIDE+GRANT,PATH+'#ordinary'),
       ('ordinary query with test value',OVERRIDE+GRANT,PATH+'?q=preview'),
       ('ordinary encoded value',OVERRIDE+GRANT,PATH+'#q=foo%26preview%3D1'),
+      ('ordinary encoded question value',OVERRIDE+GRANT,PATH+'#q=foo%3Fpreview%3D1'),
+      ('ordinary literal question value',OVERRIDE+GRANT,PATH+'#q=foo?preview=1'),
       ('ordinary hash keyword',OVERRIDE+GRANT,PATH+'#art?keyword=qa'),
       ('query no-track',OVERRIDE+GRANT,PATH+'?mina_no_track=1'),
       ('no-track cookie',OVERRIDE+GRANT+";document.cookie='mina_no_track=YES; path=/'",PATH),
@@ -146,7 +151,8 @@ def verify(browser,root,width=1366,fixture=False):
     shared={'production','session preview','case varied production','test storage','cross-site debug storage',
             'internal cookie','case varied internal cookie','production cookie','preview','production hash',
             'GTM preview','GTM auth','via test','release preview','hash encoded path','hash encoded marker',
-            'hash slash marker','hash debug query'}
+            'hash slash marker','hash debug query','hash partial encoded marker',
+            'hash malformed with marker','search marker with malformed hash'}
     for label,setup,r in blocked:
         c=context(setup);p=c.new_page();goto(p,r)
         assert events(p)==[] and len(expected_requests)==13,label
