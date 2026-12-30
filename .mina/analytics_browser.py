@@ -151,6 +151,30 @@ def verify(browser,root,width=1366,fixture=False):
       ('query consent refusal',OVERRIDE+GRANT,PATH+'?analytics_consent=denied'),
       ('hash consent refusal',OVERRIDE+GRANT,PATH+'#art?analytics_consent=denied'),
       ('hash colon refusal',OVERRIDE+GRANT,PATH+'#mina:opt-out'),
+      ('namespace shared 1',OVERRIDE+GRANT,PATH+'?mina:preview:one=1'),
+      ('namespace shared 2',OVERRIDE+GRANT,PATH+'?MINA%3APRODUCTION%3AONE=1'),
+      ('namespace shared 3',OVERRIDE+GRANT,PATH+'?mina:qa:one=1'),
+      ('namespace shared 4',OVERRIDE+GRANT,PATH+'?mina:test:one=1'),
+      ('namespace shared 5',OVERRIDE+GRANT,PATH+'?mina:debug:one=1'),
+      ('namespace shared 6',OVERRIDE+GRANT,PATH+'?analytics:debug=1'),
+      ('namespace shared 7',OVERRIDE+GRANT,PATH+'?release:preview=1'),
+      ('namespace shared 8',OVERRIDE+GRANT,PATH+'?gtm:preview=1'),
+      ('namespace shared 9',OVERRIDE+GRANT,PATH+'#x%3Fpreview%3Aone=1'),
+      ('namespace shared 10',OVERRIDE+GRANT,PATH+'#x%3FMINA%3APREVIEW%3AONE=1'),
+      ('namespace shared 11',OVERRIDE+GRANT,PATH+'#x%3Fpreview%3Aone%3D1'),
+      ('namespace shared 12',OVERRIDE+GRANT,PATH+'#x%3Fq%3Dfoo%26preview%3D1&preview%3Aone=1'),
+      ('namespace ordinary 1',OVERRIDE+GRANT,PATH+'#x%3Fq=foo%26preview%3D1'),
+      ('namespace ordinary 2',OVERRIDE+GRANT,PATH+'#q=foo%3Fpreview%3Aone=1'),
+      ('namespace ordinary 3',OVERRIDE+GRANT,PATH+'#x?q=foo%3Fpreview%3Aone=1'),
+      ('namespace ordinary 4',OVERRIDE+GRANT,PATH+'?analytics%3Aconsent=denied'),
+      ('namespace ordinary 5',OVERRIDE+GRANT,PATH+'?mina%3Aopt-out%3Aone=1'),
+      ('namespace ordinary 6',OVERRIDE+GRANT,PATH+'#x%3Fanalytics%3Aconsent=denied'),
+      ('namespace ordinary 7',OVERRIDE+GRANT,PATH+'#x%3Fmina%3Aopt-out%3Aone=1'),
+      ('namespace ordinary 8',OVERRIDE+GRANT,PATH+'#x%3Fq%3Dfoo%26preview%3D1&something=1'),
+      ('namespace ordinary 9',OVERRIDE+GRANT,PATH+'#x%3Fq%3Dfoo%2526preview%253D1'),
+      ('namespace storage QA',OVERRIDE+GRANT+";sessionStorage.setItem('MINA:PREVIEW:ONE','yes')",PATH),
+      ('namespace storage refusal',OVERRIDE+GRANT+";localStorage.setItem('ANALYTICS:CONSENT','denied')",PATH),
+      ('namespace storage opt-out',OVERRIDE+GRANT+";sessionStorage.setItem('MINA:OPT-OUT:ONE','yes')",PATH),
       ('unknown',OVERRIDE+GRANT,PATH+'unknown/'),
     ]
     # Only explicit staging/test signals may establish a shared MINA tab lock.
@@ -161,6 +185,7 @@ def verify(browser,root,width=1366,fixture=False):
             'hash slash marker','hash debug query','hash partial encoded marker',
             'hash malformed with marker','search marker with malformed hash',
             'query colon production','query colon preview','hash colon encoded','hash colon bare'}
+    shared.update({'namespace shared 1','namespace shared 2','namespace shared 3','namespace shared 4','namespace shared 5','namespace shared 6','namespace shared 7','namespace shared 8','namespace shared 9','namespace shared 10','namespace shared 11','namespace shared 12','namespace storage QA'})
     for label,setup,r in blocked:
         c=context(setup);p=c.new_page();goto(p,r)
         assert events(p)==[] and len(expected_requests)==13,label
