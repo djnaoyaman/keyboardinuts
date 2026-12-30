@@ -12,17 +12,18 @@
       window.gtag || window.google_tag_manager || document.querySelector('script[src*="googletagmanager.com/"]')) return;
   window.__minaOfficial=true;
   const internal=new Set(['mina:production','mina:preview','mina:opt-out','mina_internal','mina_analytics_disabled','mina.kpp.internal','kpp_internal','mina.kikizake.internal','buncho.analytics.qa','mina_no_track','sanrei_analytics_debug']);
-  const isInternal=k=>internal.has(k)||/^mina[:_](?:production|preview|internal|opt[-_]?out|no[-_]?track|analytics[-_]?disabled|qa|test|debug)$/i.test(k);
-  const isProduction=k=>isInternal(k)&&!/(?:opt[-_]?out|no[-_]?track|disabled)/i.test(k);
+  const isInternal=k=>internal.has(k)||/^mina[:_](?:production|preview|internal|opt[-_]?out|no[-_]?track|analytics[-_]?disabled|qa|test|debug)(?:$|[:_-])/i.test(k);
+  const isProduction=k=>isInternal(k)&&!/^mina[:_](?:opt[-_]?out|no[-_]?track|analytics[-_]?disabled)(?:$|[:_-])/i.test(k);
   let locked=false, started=false, stopped=false, failed=false, sent=false;
   const isOn=v=>/^(?:1|true|yes|on)$/i.test(String(v??'').trim());
   const isDenied=v=>String(v??'').trim().toLowerCase()==='denied';
   // Explicit production/test markers alone create the shared same-tab lock.
   // Ordinary game inputs, anchors and opt-outs stay local; they are not QA markers.
-  const refusalParam=k=>/^(?:analytics_consent|mina[:_](?:opt[-_]?out|no[-_]?track|analytics[-_]?disabled))(?:$|[-_])/i.test(k);
+  const refusalParam=k=>/^(?:analytics[:_-]consent|mina[:_](?:opt[-_]?out|no[-_]?track|analytics[-_]?disabled))(?:$|[:_-])/i.test(k);
   const explicitProduction=k=>!refusalParam(k)&&(isProduction(String(k).trim().toLowerCase()) ||
     /^(?:preview|debug|qa|test|gtm_|mina_internal|mina_preview)/i.test(k) ||
-    /^(?:analytics|release|gtm|gtag)(?:$|[-_])/i.test(k));
+    /^(?:analytics|release|gtm|gtag)(?:$|[:_-])/i.test(k)||
+    /^mina[:_](?:production|preview|internal|qa|test|debug)(?:$|[:_-])/i.test(k));
   const productionParams=raw=>[...new URLSearchParams(raw)].some(([k,v])=>
     explicitProduction(k)||(/^via$/i.test(k)&&/^test$/i.test(v)));
   function shareProduction(){
@@ -37,7 +38,20 @@
     let fragment=String(hash||'').replace(/^#/,'').replace(/^\/+/, '');
     let malformed=false;
     const decode=value=>{try{return decodeURIComponent(value);}catch{malformed=true;return value;}};
+    // A wholly encoded legacy fragment is unwrapped once, as before. Mixed
+    // encodings never turn escaped reader values into independent keys.
     if(!/[?=&]/.test(fragment))fragment=decode(fragment).replace(/^\/+/, '');
+    else {
+      const encodedQuestion=fragment.search(/%3f/i), boundary=fragment.search(/[?=&]|%3d|%26/i);
+      if(encodedQuestion>=0&&(boundary<0||encodedQuestion<boundary)){
+        const tail=fragment.slice(encodedQuestion+3).split('&').map(part=>{
+          const encodedEquals=part.search(/%3d/i), rawEquals=part.indexOf('=');
+          return encodedEquals>=0&&(rawEquals<0||encodedEquals<rawEquals)
+            ?part.slice(0,encodedEquals)+'='+part.slice(encodedEquals+3):part;
+        }).join('&');
+        fragment=fragment.slice(0,encodedQuestion)+'?'+tail;
+      }
+    }
     const question=fragment.indexOf('?');
     const before=question>=0?fragment.slice(0,question):fragment;
     const query=question>=0&&!/[=&]/.test(before)?fragment.slice(question+1):fragment;
@@ -56,7 +70,7 @@
       if(isProduction(k))shareProduction();
       return true;
     }
-    return k==='analytics_consent'&&isDenied(v);
+    return /^analytics[:_-]consent(?:$|[:_-])/i.test(k)&&isDenied(v);
   }
   function storageBlocked(storage){
     let blocked=false;
