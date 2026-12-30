@@ -19,8 +19,10 @@
   const isDenied=v=>String(v??'').trim().toLowerCase()==='denied';
   // Explicit production/test markers alone create the shared same-tab lock.
   // Ordinary game inputs, anchors and opt-outs stay local; they are not QA markers.
-  const explicitProduction=k=>/^(?:preview|debug|qa|test|gtm_|mina_internal|mina_preview)/i.test(k) ||
-    /^(?:analytics|release|gtm|gtag)(?:$|[-_])/i.test(k);
+  const refusalParam=k=>/^(?:analytics_consent|mina[:_](?:opt[-_]?out|no[-_]?track|analytics[-_]?disabled))(?:$|[-_])/i.test(k);
+  const explicitProduction=k=>!refusalParam(k)&&(isProduction(String(k).trim().toLowerCase()) ||
+    /^(?:preview|debug|qa|test|gtm_|mina_internal|mina_preview)/i.test(k) ||
+    /^(?:analytics|release|gtm|gtag)(?:$|[-_])/i.test(k));
   const productionParams=raw=>[...new URLSearchParams(raw)].some(([k,v])=>
     explicitProduction(k)||(/^via$/i.test(k)&&/^test$/i.test(v)));
   function shareProduction(){
