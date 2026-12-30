@@ -144,6 +144,13 @@ def verify(browser,root,width=1366,fixture=False):
       ('ordinary hash keyword',OVERRIDE+GRANT,PATH+'#art?keyword=qa'),
       ('query no-track',OVERRIDE+GRANT,PATH+'?mina_no_track=1'),
       ('no-track cookie',OVERRIDE+GRANT+";document.cookie='mina_no_track=YES; path=/'",PATH),
+      ('query colon production',OVERRIDE+GRANT,PATH+'?MINA%3APRODUCTION=1'),
+      ('query colon preview',OVERRIDE+GRANT,PATH+'?mina%3Apreview=1'),
+      ('hash colon encoded',OVERRIDE+GRANT,PATH+'#art%3Fmina%3Atest%3D1'),
+      ('hash colon bare',OVERRIDE+GRANT,PATH+'#mina:preview'),
+      ('query consent refusal',OVERRIDE+GRANT,PATH+'?analytics_consent=denied'),
+      ('hash consent refusal',OVERRIDE+GRANT,PATH+'#art?analytics_consent=denied'),
+      ('hash colon refusal',OVERRIDE+GRANT,PATH+'#mina:opt-out'),
       ('unknown',OVERRIDE+GRANT,PATH+'unknown/'),
     ]
     # Only explicit staging/test signals may establish a shared MINA tab lock.
@@ -152,7 +159,8 @@ def verify(browser,root,width=1366,fixture=False):
             'internal cookie','case varied internal cookie','production cookie','preview','production hash',
             'GTM preview','GTM auth','via test','release preview','hash encoded path','hash encoded marker',
             'hash slash marker','hash debug query','hash partial encoded marker',
-            'hash malformed with marker','search marker with malformed hash'}
+            'hash malformed with marker','search marker with malformed hash',
+            'query colon production','query colon preview','hash colon encoded','hash colon bare'}
     for label,setup,r in blocked:
         c=context(setup);p=c.new_page();goto(p,r)
         assert events(p)==[] and len(expected_requests)==13,label
