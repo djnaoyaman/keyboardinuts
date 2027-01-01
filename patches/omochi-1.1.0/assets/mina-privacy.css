@@ -1,0 +1,8 @@
+/* The native settings/launch details share a quiet, accessible control. */
+[data-mina-parent]{padding:.65rem .85rem;background:#fff8e5;border:2px solid #885238;border-radius:.8rem;margin:.6rem 0;color:#4b2a1a;overflow-wrap:anywhere}
+[data-mina-parent] summary{font-weight:850;cursor:pointer}
+[data-mina-parent] p{margin:.65em 0;font-size:.91rem}
+[data-mina-parent] label{display:flex;gap:.45em;align-items:center;font-size:.91rem}
+[data-mina-parent] [data-mina-choices]{display:flex;flex-wrap:wrap;gap:.5em;margin:.75em 0 0}
+[data-mina-parent] button{font:inherit;border:1px solid #885238;border-radius:.45rem;background:#fff;color:#4b2a1a;min-height:44px;padding:.3em .6em}
+[data-mina-parent] button[disabled]{opacity:.5;cursor:not-allowed}

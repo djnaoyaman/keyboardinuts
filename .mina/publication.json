@@ -7,7 +7,7 @@
     "patches/"
   ],
   "public_root": "_site",
-  "analytics_mode": "search-only",
+  "analytics_mode": "consent",
   "build_commands": [
     [
       "bash",
@@ -21,20 +21,28 @@
     "index.html",
     "sitemap.xml",
     "robots.txt",
-    "404.html"
+    "404.html",
+    "assets/mina-privacy.js",
+    "assets/mina-privacy.css"
   ],
   "required_repo_files": [
     ".github/workflows/pages.yml",
     "keyboardinuts-static.zip",
     "patches/ticket-1.0.1/SHA256SUMS",
-    "patches/omochi-1.1.0/SHA256SUMS"
+    "patches/omochi-1.1.0/SHA256SUMS",
+    ".mina/analytics.py",
+    ".mina/analytics_browser.py",
+    ".mina/contract_transition.py",
+    ".mina/transition-seal.json"
   ],
   "live_samples": [
     "revision.txt",
     "courses/fish/index.html",
     "courses/kanji/index.html",
     "assets/audio/manifest.json",
-    "src/ui/game.mjs"
+    "src/ui/game.mjs",
+    "assets/mina-privacy.js",
+    "assets/mina-privacy.css"
   ],
   "samples": [
     "courses/fish/index.html",
